@@ -5,9 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import C from '../constants/colors';
 import api from '../services/api';
+import { useTranslation } from '../constants/translations';
 
 export default function ProfileDetailScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -32,7 +34,7 @@ export default function ProfileDetailScreen({ navigation }) {
       setEmail(prof.email || '');
       setProfilePhoto(prof.profile_picture_url || null);
     } catch(e) {
-      Alert.alert('Error', 'Failed to load profile');
+      Alert.alert(t('common.error'), t('auth.network_error'));
     } finally {
       setLoading(false);
     }
@@ -41,7 +43,7 @@ export default function ProfileDetailScreen({ navigation }) {
   const pickAndUploadPhoto = async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) {
-      Alert.alert('Permission Denied', 'Please allow photo gallery access to set your profile picture.');
+      Alert.alert(t('common.error'), t('account.permission_denied'));
       return;
     }
     const res = await ImagePicker.launchImageLibraryAsync({
@@ -65,9 +67,9 @@ export default function ProfileDetailScreen({ navigation }) {
         if (uploadRes?.profile_picture_url) {
           setProfilePhoto(uploadRes.profile_picture_url);
         }
-        Alert.alert('Success', 'Profile photo updated!');
+        Alert.alert(t('common.success'), t('account.photo_updated'));
       } catch (err) {
-        Alert.alert('Error', err.message || 'Failed to upload photo to server');
+        Alert.alert(t('common.error'), err.message || t('auth.network_error'));
       } finally {
         setUploadingPhoto(false);
       }
@@ -78,10 +80,10 @@ export default function ProfileDetailScreen({ navigation }) {
     setSaving(true);
     try {
       await api.updateProfile({ first_name: firstName, last_name: lastName, email });
-      Alert.alert('Success', 'Profile updated successfully!');
+      Alert.alert(t('common.success'), t('account.profile_updated'));
       navigation.goBack();
     } catch(e) {
-      Alert.alert('Error', 'Failed to save profile');
+      Alert.alert(t('common.error'), t('auth.network_error'));
     } finally {
       setSaving(false);
     }
@@ -97,7 +99,7 @@ export default function ProfileDetailScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <ArrowLeft size={24} color={C.lux900} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Profile</Text>
+        <Text style={styles.headerTitle}>{t('account.profile_details')}</Text>
         <TouchableOpacity onPress={handleSave} disabled={saving}>
           {saving ? <ActivityIndicator color={C.gold} /> : <CheckCircle2 size={24} color={C.gold} />}
         </TouchableOpacity>
@@ -129,25 +131,25 @@ export default function ProfileDetailScreen({ navigation }) {
             </View>
           </View>
 
-          <Text style={styles.label}>FIRST NAME</Text>
+          <Text style={styles.label}>{t('auth.first_name').toUpperCase()}</Text>
           <View style={styles.inputWrap}>
             <User size={20} color={C.gray400} />
             <TextInput style={styles.input} value={firstName} onChangeText={setFirstName} />
           </View>
           
-          <Text style={styles.label}>LAST NAME</Text>
+          <Text style={styles.label}>{t('auth.last_name').toUpperCase()}</Text>
           <View style={styles.inputWrap}>
             <User size={20} color={C.gray400} />
             <TextInput style={styles.input} value={lastName} onChangeText={setLastName} />
           </View>
 
-          <Text style={styles.label}>EMAIL ADDRESS</Text>
+          <Text style={styles.label}>{t('auth.email').toUpperCase()}</Text>
           <View style={styles.inputWrap}>
             <Mail size={20} color={C.gray400} />
             <TextInput style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
           </View>
 
-          <Text style={styles.label}>PHONE NUMBER</Text>
+          <Text style={styles.label}>{t('common.phone_number').toUpperCase()}</Text>
           <View style={[styles.inputWrap, { backgroundColor: '#F3F4F6' }]}>
             <Phone size={20} color={C.gray400} />
             <TextInput style={[styles.input, { color: C.gray400 }]} value={phone} editable={false} />
@@ -163,11 +165,11 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
   backBtn: { width: 40, height: 40, justifyContent: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: C.lux900 },
-  avatar: { width: 104, height: 104, borderRadius: 52, backgroundColor: '#F3F4F6', borderWidth: 2, borderColor: C.gold },
-  initialAvatar: { justifyContent: 'center', alignItems: 'center', backgroundColor: C.lux900 },
-  initialText: { fontSize: 36, fontWeight: '800', color: C.gold },
-  cameraIconBtn: { position: 'absolute', bottom: 2, right: 2, backgroundColor: C.lux900, width: 34, height: 34, borderRadius: 17, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: '#fff' },
-  label: { fontSize: 12, fontWeight: '700', color: C.gray400, marginBottom: 8, letterSpacing: 1 },
-  inputWrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, marginBottom: 24, gap: 12 },
-  input: { flex: 1, fontSize: 16, fontWeight: '600', color: C.lux900 }
+  avatar: { width: 100, height: 100, borderRadius: 50 },
+  initialAvatar: { backgroundColor: '#1E293B', alignItems: 'center', justifyContent: 'center' },
+  initialText: { fontSize: 36, fontWeight: '700', color: C.gold },
+  cameraIconBtn: { position: 'absolute', bottom: 0, right: 0, backgroundColor: C.lux900, width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#fff' },
+  label: { fontSize: 12, fontWeight: '700', color: '#6B7280', marginBottom: 8, letterSpacing: 0.5 },
+  inputWrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F9FAFB', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, marginBottom: 20 },
+  input: { flex: 1, marginLeft: 12, fontSize: 16, color: C.lux900, fontWeight: '500' }
 });

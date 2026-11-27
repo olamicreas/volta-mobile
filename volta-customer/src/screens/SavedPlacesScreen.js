@@ -7,9 +7,11 @@ import { ArrowLeft, Home, Briefcase, Plus, MapPin, Check, Bookmark } from 'lucid
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import C from '../constants/colors';
 import api from '../services/api';
+import { useTranslation } from '../constants/translations';
 
 export default function SavedPlacesScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const [places, setPlaces] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
@@ -83,8 +85,8 @@ export default function SavedPlacesScreen({ navigation, route }) {
   };
 
   const handleAdd = async () => {
-    if (!newName || !newName.trim()) return Alert.alert('Error', 'Please enter a name for the place');
-    if (!newAddress || !newAddress.trim()) return Alert.alert('Error', 'Please enter an actual address');
+    if (!newName || !newName.trim()) return Alert.alert(t('common.error'), t('places.enter_name'));
+    if (!newAddress || !newAddress.trim()) return Alert.alert(t('common.error'), t('places.enter_address'));
 
     try {
       setLoading(true);
@@ -104,7 +106,7 @@ export default function SavedPlacesScreen({ navigation, route }) {
       }
 
       const lower = newName.toLowerCase().trim();
-      const placeType = lower === 'home' ? 'home' : (lower === 'work' ? 'work' : (lower.includes('mom') ? 'mom' : 'other'));
+      const placeType = lower === 'home' || lower === 'domicile' ? 'home' : (lower === 'work' || lower === 'travail' || lower === 'bureau' ? 'work' : (lower.includes('mom') || lower.includes('maman') ? 'mom' : 'other'));
 
       await api.addPlace({
         name: newName.trim(),
@@ -121,22 +123,22 @@ export default function SavedPlacesScreen({ navigation, route }) {
       setSelectedCoords(null);
       setAddressSuggestions([]);
       await loadPlaces();
-      Alert.alert('Address Saved', `${newName.trim()} address saved successfully!`, [
-        { text: 'Done', onPress: () => navigation.goBack() }
+      Alert.alert(t('places.saved_success'), `${newName.trim()} ${t('places.saved_success')}`, [
+        { text: t('common.done'), onPress: () => navigation.goBack() }
       ]);
     } catch(e) {
-      Alert.alert('Error', 'Failed to add place');
+      Alert.alert(t('common.error'), t('auth.network_error'));
     } finally {
       setLoading(false);
     }
   };
 
   const renderIcon = (type, name) => {
-    const t = (type || '').toLowerCase();
+    const tLower = (type || '').toLowerCase();
     const n = (name || '').toLowerCase();
-    if (t === 'home' || n === 'home') return <Home size={20} color={C.lux900} />;
-    if (t === 'work' || n === 'work') return <Briefcase size={20} color={C.lux900} />;
-    if (t === 'mom' || n.includes('mom')) return <Bookmark size={20} color={C.lux900} />;
+    if (tLower === 'home' || n === 'home' || n === 'domicile') return <Home size={20} color={C.lux900} />;
+    if (tLower === 'work' || n === 'work' || n === 'travail' || n === 'bureau') return <Briefcase size={20} color={C.lux900} />;
+    if (tLower === 'mom' || n.includes('mom') || n.includes('maman')) return <Bookmark size={20} color={C.lux900} />;
     return <MapPin size={20} color={C.lux900} />;
   };
 
@@ -146,7 +148,7 @@ export default function SavedPlacesScreen({ navigation, route }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <ArrowLeft size={24} color={C.lux900} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Saved Places</Text>
+        <Text style={styles.headerTitle}>{t('places.title')}</Text>
         <View style={{width: 40}} />
       </View>
 
@@ -162,17 +164,17 @@ export default function SavedPlacesScreen({ navigation, route }) {
         >
         {isAdding ? (
           <View style={styles.addCard}>
-            <Text style={styles.addTitle}>Add or Update Place</Text>
+            <Text style={styles.addTitle}>{t('places.add_new')}</Text>
             <TextInput
               style={styles.input}
-              placeholder="Name (e.g. Home, Work, Mom's House)"
+              placeholder={t('places.name_placeholder')}
               placeholderTextColor="#9CA3AF"
               value={newName}
               onChangeText={setNewName}
             />
             <TextInput
               style={styles.input}
-              placeholder="Address (search or enter location)"
+              placeholder={t('places.address_placeholder')}
               placeholderTextColor="#9CA3AF"
               value={newAddress}
               onChangeText={handleAddressChange}
@@ -198,13 +200,13 @@ export default function SavedPlacesScreen({ navigation, route }) {
 
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
               <TouchableOpacity style={styles.btn} onPress={handleAdd}>
-                <Text style={{ color: '#fff', fontWeight: 'bold' }}>Save Address</Text>
+                <Text style={{ color: '#fff', fontWeight: 'bold' }}>{t('places.save')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#E5E7EB' }]} onPress={() => {
                 setIsAdding(false);
                 setAddressSuggestions([]);
               }}>
-                <Text style={{ color: '#374151', fontWeight: 'bold' }}>Cancel</Text>
+                <Text style={{ color: '#374151', fontWeight: 'bold' }}>{t('common.cancel')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -221,9 +223,9 @@ export default function SavedPlacesScreen({ navigation, route }) {
                       p.name,
                       p.address,
                       [
-                        { text: "Cancel", style: "cancel" },
+                        { text: t('common.cancel'), style: "cancel" },
                         {
-                          text: "Set as Destination",
+                          text: t('places.set_as_dest'),
                           onPress: () => {
                             DeviceEventEmitter.emit('SELECT_SAVED_PLACE', p);
                             navigation.goBack();
@@ -253,7 +255,7 @@ export default function SavedPlacesScreen({ navigation, route }) {
             }}>
               <View style={styles.iconWrap}><Plus size={20} color={C.lux900} /></View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.rowTitle, { color: C.lux900 }]}>Add a new place</Text>
+                <Text style={[styles.rowTitle, { color: C.lux900 }]}>{t('places.add_another')}</Text>
               </View>
             </TouchableOpacity>
           </View>

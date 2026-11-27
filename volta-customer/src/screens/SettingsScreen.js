@@ -3,11 +3,15 @@ import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Switch } from 're
 import { ArrowLeft, Bell, Lock, Globe, Map } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import C from '../constants/colors';
+import { useTranslation, promptLanguageSelection } from '../constants/translations';
 
 export default function SettingsScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  const { t, language } = useTranslation();
   const [notif, setNotif] = useState(true);
   const [loc, setLoc] = useState(true);
+
+  const currentLangLabel = language === 'fr' ? 'Français (French)' : 'English (Anglais)';
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
@@ -15,42 +19,42 @@ export default function SettingsScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <ArrowLeft size={24} color={C.lux900} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Settings</Text>
+        <Text style={styles.headerTitle}>{t('settings.title')}</Text>
         <View style={{width: 40}} />
       </View>
 
       <ScrollView style={{ flex: 1, backgroundColor: '#F9FAFB' }}>
-        <Text style={styles.sectionHeader}>Preferences</Text>
+        <Text style={styles.sectionHeader}>{t('settings.preferences')}</Text>
         
         <View style={styles.settingGroup}>
           <View style={styles.settingRow}>
             <Bell size={20} color={C.gray500} style={styles.icon} />
-            <Text style={styles.settingLabel}>Push Notifications</Text>
+            <Text style={styles.settingLabel}>{t('settings.push_notif')}</Text>
             <Switch value={notif} onValueChange={setNotif} trackColor={{ true: C.lux900 }} />
           </View>
           <View style={styles.divider} />
           <View style={styles.settingRow}>
             <Map size={20} color={C.gray500} style={styles.icon} />
-            <Text style={styles.settingLabel}>Location Services</Text>
+            <Text style={styles.settingLabel}>{t('settings.location_services')}</Text>
             <Switch value={loc} onValueChange={setLoc} trackColor={{ true: C.lux900 }} />
           </View>
           <View style={styles.divider} />
-          <TouchableOpacity style={styles.settingRow}>
+          <TouchableOpacity style={styles.settingRow} onPress={promptLanguageSelection}>
             <Globe size={20} color={C.gray500} style={styles.icon} />
-            <Text style={styles.settingLabel}>Language</Text>
-            <Text style={styles.settingValue}>English (US)</Text>
+            <Text style={styles.settingLabel}>{t('settings.language')}</Text>
+            <Text style={styles.settingValue}>{currentLangLabel}</Text>
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.sectionHeader}>Account Security</Text>
+        <Text style={styles.sectionHeader}>{t('settings.security')}</Text>
         <View style={styles.settingGroup}>
           <TouchableOpacity style={styles.settingRow}>
             <Lock size={20} color={C.gray500} style={styles.icon} />
-            <Text style={styles.settingLabel}>Change Password</Text>
+            <Text style={styles.settingLabel}>{t('settings.change_password')}</Text>
           </TouchableOpacity>
           <View style={styles.divider} />
           <TouchableOpacity style={styles.settingRow}>
-            <Text style={[styles.settingLabel, { color: '#EF4444' }]}>Delete Account</Text>
+            <Text style={[styles.settingLabel, { color: '#EF4444' }]}>{t('settings.delete_account')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -68,6 +72,6 @@ const styles = StyleSheet.create({
   settingRow: { flexDirection: 'row', alignItems: 'center', padding: 16, paddingHorizontal: 20 },
   icon: { marginRight: 16 },
   settingLabel: { flex: 1, fontSize: 16, fontWeight: '600', color: C.lux900 },
-  settingValue: { fontSize: 16, color: '#6B7280' },
+  settingValue: { fontSize: 15, fontWeight: '600', color: C.gold },
   divider: { height: 1, backgroundColor: '#F3F4F6', marginLeft: 56 }
 });

@@ -293,7 +293,7 @@ function MainApp({ navigation }) {
       setView('RECEIPT');
     });
     socket.on('dispatch_failed', (data) => {
-      Alert.alert("No Drivers Found", data.reason || "Try again later");
+      Alert.alert(t('app.no_drivers_found'), data.reason || t('auth.network_error'));
       setChatMessages([]);
       setUnreadChatCount(0);
       setView('HOME');
@@ -560,7 +560,7 @@ function MainApp({ navigation }) {
             onCall={async () => {
               const phone = tripState?.driver?.phone;
               if (!phone) {
-                Alert.alert('Phone Unavailable', 'The driver has not provided a phone number.');
+                Alert.alert(t('active.phone_unavailable'), t('active.driver_no_phone'));
                 return;
               }
               const clean = phone.replace(/[^\d+]/g, '');
@@ -570,11 +570,11 @@ function MainApp({ navigation }) {
                 if (supported) {
                   await Linking.openURL(url);
                 } else {
-                  Alert.alert('Call Not Supported', `Phone calls cannot be placed directly from this device or simulator.\n\nDriver phone: ${phone}`);
+                  Alert.alert(t('active.call_not_supported'), `${t('active.call_not_supported')}\n\n${phone}`);
                 }
               } catch (err) {
                 console.warn('[Call Error]', err);
-                Alert.alert('Call Failed', `Could not open dialer for ${phone}`);
+                Alert.alert(t('active.call_failed'), `${t('active.call_failed')} (${phone})`);
               }
             }} />
         )}

@@ -2,20 +2,21 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { ArrowLeft } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import C from '../constants/colors';
+import { useTranslation } from '../constants/translations';
 
 export default function CancellationScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const [selected, setSelected] = useState(null);
   
   const reasons = [
-    'Rider isn\'t here',
-    'Rider has too many people',
-    'Rider doesn\'t have child seat',
-    'Too much luggage',
-    'I don\'t feel safe',
-    'Vehicle issue',
-    'Other'
+    { key: 'cancel.reason_not_here' },
+    { key: 'cancel.reason_too_many' },
+    { key: 'cancel.reason_no_seat' },
+    { key: 'cancel.reason_luggage' },
+    { key: 'cancel.reason_unsafe' },
+    { key: 'cancel.reason_vehicle' },
+    { key: 'cancel.reason_other' }
   ];
 
   return (
@@ -24,21 +25,21 @@ export default function CancellationScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <ArrowLeft size={24} color="#fff" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Cancel Trip</Text>
+        <Text style={styles.headerTitle}>{t('cancel.title')}</Text>
         <View style={{width: 40}} />
       </View>
 
       <ScrollView style={{ flex: 1 }}>
         <View style={styles.warningBox}>
-          <Text style={styles.warningTitle}>Cancel Trip?</Text>
-          <Text style={styles.warningSub}>Canceling trips can affect your cancellation rate and eligibility for Volta Pro status.</Text>
+          <Text style={styles.warningTitle}>{t('cancel.warning_title')}</Text>
+          <Text style={styles.warningSub}>{t('cancel.warning_sub')}</Text>
         </View>
 
-        <Text style={styles.sectionTitle}>Reason for cancellation</Text>
+        <Text style={styles.sectionTitle}>{t('cancel.reason_title')}</Text>
         <View style={styles.reasonList}>
           {reasons.map((r, i) => (
             <TouchableOpacity key={i} style={styles.reasonRow} onPress={() => setSelected(i)}>
-              <Text style={styles.reasonText}>{r}</Text>
+              <Text style={styles.reasonText}>{t(r.key)}</Text>
               <View style={[styles.radio, selected === i && styles.radioActive]}>
                 {selected === i && <View style={styles.radioInner} />}
               </View>
@@ -49,13 +50,12 @@ export default function CancellationScreen({ navigation }) {
 
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 20) }]}>
         <TouchableOpacity style={styles.cancelBtn} disabled={selected === null} onPress={() => {
-          // Typically emit 'cancel_trip' to backend here
-          navigation.navigate('Main'); // go back to home
+          navigation.navigate('Main');
         }}>
-          <Text style={styles.cancelBtnText}>Confirm Cancel</Text>
+          <Text style={styles.cancelBtnText}>{t('cancel.confirm_btn')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.keepBtn} onPress={() => navigation.goBack()}>
-          <Text style={styles.keepBtnText}>Don't Cancel</Text>
+          <Text style={styles.keepBtnText}>{t('cancel.keep_btn')}</Text>
         </TouchableOpacity>
       </View>
     </View>

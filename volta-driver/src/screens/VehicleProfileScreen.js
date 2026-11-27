@@ -3,9 +3,11 @@ import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator
 import { ArrowLeft, CheckCircle2, AlertCircle, Clock, Car, Briefcase, XCircle } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import api from '../services/api';
+import { useTranslation } from '../constants/translations';
 
 export default function VehicleProfileScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -47,7 +49,6 @@ export default function VehicleProfileScreen({ navigation }) {
   }
 
   const onboardingStatus = profile?.onboarding_status || 'INCOMPLETE';
-  const vehicleStatus = profile?.vehicle_assignment_status || (isCompany ? 'AWAITING_ASSIGNMENT' : 'SUBMITTED');
 
   if (loading) {
     return (
@@ -57,13 +58,15 @@ export default function VehicleProfileScreen({ navigation }) {
     );
   }
 
+  const statusLabel = onboardingStatus === 'APPROVED' ? t('vehicle.verified') : (onboardingStatus === 'REJECTED' ? t('vehicle.rejected') : t('vehicle.under_review'));
+
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <ArrowLeft size={24} color="#fff" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Vehicle & Documents</Text>
+        <Text style={styles.headerTitle}>{t('vehicle.title')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -76,10 +79,10 @@ export default function VehicleProfileScreen({ navigation }) {
           <View style={styles.rejectionCard}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
               <XCircle size={20} color="#EF4444" />
-              <Text style={styles.rejectionTitle}>Application Rejected</Text>
+              <Text style={styles.rejectionTitle}>{t('vehicle.app_rejected')}</Text>
             </View>
             <Text style={styles.rejectionReason}>
-              Reason: {profile?.rejection_reason || 'Please re-upload clear photos of your required documents.'}
+              {t('vehicle.reason_label', { reason: profile?.rejection_reason || t('vehicle.rejection_default') })}
             </Text>
           </View>
         )}
@@ -94,15 +97,13 @@ export default function VehicleProfileScreen({ navigation }) {
           
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
             <View style={[styles.badge, { backgroundColor: isCompany ? '#374151' : '#1E293B' }]}>
-              <Text style={styles.badgeText}>{isCompany ? 'Company Fleet Car' : 'Own Vehicle'}</Text>
+              <Text style={styles.badgeText}>{isCompany ? t('vehicle.fleet_car') : t('vehicle.own_car')}</Text>
             </View>
             <View style={[
               styles.badge, 
               { backgroundColor: onboardingStatus === 'APPROVED' ? '#05A357' : onboardingStatus === 'REJECTED' ? '#EF4444' : '#B45309' }
             ]}>
-              <Text style={styles.badgeText}>
-                {onboardingStatus === 'APPROVED' ? 'Verified Driver' : onboardingStatus === 'REJECTED' ? 'Rejected' : 'Under Review'}
-              </Text>
+              <Text style={styles.badgeText}>{statusLabel}</Text>
             </View>
           </View>
         </View>
@@ -110,19 +111,19 @@ export default function VehicleProfileScreen({ navigation }) {
         {/* Fleet Assignment Details for Company Drivers */}
         {isCompany && (
           <View style={styles.fleetCard}>
-            <Text style={styles.fleetCardTitle}>Company Fleet Status</Text>
+            <Text style={styles.fleetCardTitle}>{t('vehicle.fleet_status')}</Text>
             {assigned ? (
               <View>
                 <View style={styles.fleetRow}>
-                  <Text style={styles.fleetLabel}>Assigned Car:</Text>
+                  <Text style={styles.fleetLabel}>{t('vehicle.assigned_car')}</Text>
                   <Text style={styles.fleetVal}>{assigned.make} {assigned.model} ({assigned.year})</Text>
                 </View>
                 <View style={styles.fleetRow}>
-                  <Text style={styles.fleetLabel}>License Plate:</Text>
+                  <Text style={styles.fleetLabel}>{t('vehicle.license_plate')}</Text>
                   <Text style={styles.fleetVal}>{assigned.license_plate}</Text>
                 </View>
                 <View style={styles.fleetRow}>
-                  <Text style={styles.fleetLabel}>Color:</Text>
+                  <Text style={styles.fleetLabel}>{t('vehicle.color')}</Text>
                   <Text style={styles.fleetVal}>{assigned.color}</Text>
                 </View>
               </View>
@@ -130,21 +131,21 @@ export default function VehicleProfileScreen({ navigation }) {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <Clock size={20} color="#D4AF37" />
                 <Text style={{ color: '#E5E7EB', fontSize: 13, flex: 1 }}>
-                  Your request is queued. An administrator will assign an official vehicle once review is complete.
+                  {t('vehicle.queue_note')}
                 </Text>
               </View>
             )}
           </View>
         )}
 
-        <Text style={styles.sectionTitle}>Document Verification</Text>
+        <Text style={styles.sectionTitle}>{t('vehicle.doc_verification')}</Text>
         
         <View style={styles.docList}>
           <View style={styles.docRow}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.docTitle}>Driver's License</Text>
+              <Text style={styles.docTitle}>{t('vehicle.driver_license')}</Text>
               <Text style={styles.docSub}>
-                {onboardingStatus === 'APPROVED' ? 'Approved & Encrypted' : 'Submitted (Encrypted)'}
+                {onboardingStatus === 'APPROVED' ? t('vehicle.approved_encrypted') : t('vehicle.submitted_encrypted')}
               </Text>
             </View>
             <CheckCircle2 size={24} color={onboardingStatus === 'APPROVED' ? '#05A357' : '#D4AF37'} />
@@ -154,9 +155,9 @@ export default function VehicleProfileScreen({ navigation }) {
           
           <View style={styles.docRow}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.docTitle}>Vehicle Registration (Carte Grise)</Text>
+              <Text style={styles.docTitle}>{t('vehicle.carte_grise')}</Text>
               <Text style={styles.docSub}>
-                {isCompany ? 'Company Fleet Provided (Not Required)' : (onboardingStatus === 'APPROVED' ? 'Approved' : 'Submitted')}
+                {isCompany ? t('vehicle.fleet_provided') : (onboardingStatus === 'APPROVED' ? t('vehicle.approved') : t('vehicle.submitted'))}
               </Text>
             </View>
             {isCompany ? (
@@ -169,7 +170,7 @@ export default function VehicleProfileScreen({ navigation }) {
 
         <View style={{ padding: 20 }}>
           <Text style={{ color: '#6B7280', fontSize: 12, textAlign: 'center', lineHeight: 18 }}>
-            Note: You are eligible to receive and accept trips. Onboarding review does not block your ability to drive.
+            {t('vehicle.fleet_status')} · Volta Conakry
           </Text>
         </View>
       </ScrollView>

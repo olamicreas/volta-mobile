@@ -1,10 +1,9 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Dimensions, Animated, PanResponder } from 'react-native';
 import { CornerUpRight, MessageSquare, Phone, ChevronRight } from 'lucide-react-native';
+import { useNavigation } from '@react-navigation/native';
 import C from '../constants/colors';
-
-
-
+import { useTranslation } from '../constants/translations';
 
 // Custom green Slide-to-Action button matching HTML exactly
 function SlideToAction({ actionText, onComplete }) {
@@ -96,24 +95,22 @@ function SlideToAction({ actionText, onComplete }) {
   );
 }
 
-
 const { width, height } = Dimensions.get('window');
-
-import { useNavigation } from '@react-navigation/native';
 
 export default function ActiveTripScreen({ trip, onStatusUpdate, onChat, onCall, unreadCount = 0 }) {
   const navigation = useNavigation();
+  const { t } = useTranslation();
   const status = trip?.status || 'ACCEPTED';
-  const customerName = trip?.customer?.name || 'Rider';
+  const customerName = trip?.customer?.name || t('driver.customer');
 
   const isPickup = status === 'ACCEPTED' || status === 'ARRIVING';
   
   const navText = isPickup 
-    ? (trip?.pickup?.name ? `Head to ${trip.pickup.name}` : "En route to passenger") 
-    : (trip?.destination?.name ? `Head to ${trip.destination.name}` : "En route to destination");
-  const titleText = isPickup ? `Picking up ${customerName}` : `Driving ${customerName}`;
-  const actionText = isPickup ? "Slide to Arrive" : "Slide to Complete";
-  const etaString = isPickup ? 'Arriving soon' : 'En route to dropoff';
+    ? (trip?.pickup?.name ? t('driver.head_to', { name: trip.pickup.name }) : t('driver.en_route_passenger')) 
+    : (trip?.destination?.name ? t('driver.head_to', { name: trip.destination.name }) : t('driver.en_route_dest'));
+  const titleText = isPickup ? t('driver.picking_up', { name: customerName }) : t('driver.driving', { name: customerName });
+  const actionText = isPickup ? t('driver.slide_arrive') : t('driver.slide_complete');
+  const etaString = isPickup ? t('driver.arriving_soon') : t('driver.en_route_dropoff');
 
   const handleComplete = () => {
     console.log('[ActiveTripScreen] handleComplete fired! isPickup:', isPickup, 'status:', status);

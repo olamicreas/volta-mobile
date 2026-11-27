@@ -3,17 +3,20 @@ import { View, Text, TouchableOpacity, StyleSheet, Dimensions, ScrollView } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, Zap, ChevronRight } from 'lucide-react-native';
 import C from '../constants/colors';
+import { useTranslation } from '../constants/translations';
 
 const { width, height } = Dimensions.get('window');
 
 export default function PromoScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const onClose = () => navigation.goBack();
+
   return (
     <View style={[styles.container, { paddingTop: insets.top }]} pointerEvents="auto">
       <ScrollView style={{flex: 1}} contentContainerStyle={styles.sheet}>
         <View style={styles.sheetHeader}>
-          <Text style={styles.sheetTitle}>Opportunities</Text>
+          <Text style={styles.sheetTitle}>{t('promo.title')}</Text>
           <TouchableOpacity onPress={onClose} style={styles.sheetClose}>
             <X size={24} color="#fff" />
           </TouchableOpacity>
@@ -25,8 +28,8 @@ export default function PromoScreen({ navigation }) {
               <Zap size={24} color="#000" />
             </View>
             <View style={{ flex: 1, paddingRight: 16 }}>
-              <Text style={styles.promoTitle}>Morning Rush Hour</Text>
-              <Text style={styles.promoSub}>Earn +25% on all trips originating from Kaloum between 7 AM and 9 AM.</Text>
+              <Text style={styles.promoTitle}>{t('promo.rush_hour')}</Text>
+              <Text style={styles.promoSub}>{t('promo.rush_hour_sub')}</Text>
             </View>
             <ChevronRight size={20} color="#000" />
           </View>
@@ -36,8 +39,8 @@ export default function PromoScreen({ navigation }) {
               <Zap size={24} color="#fff" />
             </View>
             <View style={{ flex: 1, paddingRight: 16 }}>
-              <Text style={[styles.promoTitle, { color: '#fff' }]}>Weekend Bonus</Text>
-              <Text style={[styles.promoSub, { color: 'rgba(255,255,255,0.7)' }]}>Complete 20 trips this weekend to unlock a 500,000 GNF bonus.</Text>
+              <Text style={[styles.promoTitle, { color: '#fff' }]}>{t('promo.weekend_bonus')}</Text>
+              <Text style={[styles.promoSub, { color: 'rgba(255,255,255,0.7)' }]}>{t('promo.weekend_bonus_sub')}</Text>
             </View>
             <ChevronRight size={20} color="#fff" />
           </View>

@@ -3,9 +3,11 @@ import { View, Text, TouchableOpacity, StyleSheet, TextInput, ScrollView, Keyboa
 import { ArrowLeft, Tag } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import C from '../constants/colors';
+import { useTranslation } from '../constants/translations';
 
 export default function PromotionsScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
@@ -13,7 +15,7 @@ export default function PromotionsScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <ArrowLeft size={24} color={C.lux900} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Promotions</Text>
+        <Text style={styles.headerTitle}>{t('promo.title')}</Text>
         <View style={{width: 40}} />
       </View>
 
@@ -28,22 +30,22 @@ export default function PromotionsScreen({ navigation }) {
           keyboardShouldPersistTaps="handled"
         >
         <View style={styles.inputSection}>
-          <Text style={styles.label}>Enter Promo Code</Text>
+          <Text style={styles.label}>{t('promo.enter_code')}</Text>
           <View style={{ flexDirection: 'row', gap: 12 }}>
-            <TextInput style={styles.input} placeholder="e.g. VOLTA2026" autoCapitalize="characters" />
+            <TextInput style={styles.input} placeholder="e.g. VOLTA2026" placeholderTextColor={C.gray400} autoCapitalize="characters" />
             <TouchableOpacity style={styles.applyBtn}>
-              <Text style={styles.applyBtnText}>Apply</Text>
+              <Text style={styles.applyBtnText}>{t('promo.apply')}</Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Active Promotions</Text>
+        <Text style={styles.sectionTitle}>{t('promo.active_promotions')}</Text>
         <View style={styles.promoList}>
           <View style={styles.promoCard}>
             <View style={styles.iconWrap}><Tag size={24} color={C.gold} /></View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.promoTitle}>50% Off Next 3 Rides</Text>
-              <Text style={styles.promoSub}>Valid until Sep 30, 2026</Text>
+              <Text style={styles.promoTitle}>{t('promo.sample_title')}</Text>
+              <Text style={styles.promoSub}>{t('promo.sample_sub')}</Text>
             </View>
           </View>
         </View>

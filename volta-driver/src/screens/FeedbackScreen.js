@@ -2,10 +2,11 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { ArrowLeft, Star, ThumbsUp, MessageCircle } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import C from '../constants/colors';
+import { useTranslation } from '../constants/translations';
 
 export default function FeedbackScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
@@ -13,7 +14,7 @@ export default function FeedbackScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <ArrowLeft size={24} color="#fff" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Rider Feedback</Text>
+        <Text style={styles.headerTitle}>{t('feedback.title')}</Text>
         <View style={{width: 40}} />
       </View>
 
@@ -23,44 +24,44 @@ export default function FeedbackScreen({ navigation }) {
           <View style={styles.stars}>
             {[1,2,3,4,5].map(i => <Star key={i} size={20} color="#FACC15" fill="#FACC15" />)}
           </View>
-          <Text style={styles.totalRatings}>Based on 3,429 lifetime trips</Text>
+          <Text style={styles.totalRatings}>{t('feedback.lifetime_trips', { count: '3,429' })}</Text>
         </View>
 
-        <Text style={styles.sectionTitle}>Top Compliments</Text>
+        <Text style={styles.sectionTitle}>{t('feedback.top_compliments')}</Text>
         <View style={styles.complimentsGrid}>
           <View style={styles.complimentBadge}>
             <ThumbsUp size={20} color="#05A357" />
             <Text style={styles.complimentCount}>142</Text>
-            <Text style={styles.complimentLabel}>Excellent Service</Text>
+            <Text style={styles.complimentLabel}>{t('feedback.excellent_service')}</Text>
           </View>
           <View style={styles.complimentBadge}>
             <Star size={20} color="#FACC15" />
             <Text style={styles.complimentCount}>89</Text>
-            <Text style={styles.complimentLabel}>Clean Car</Text>
+            <Text style={styles.complimentLabel}>{t('feedback.clean_car')}</Text>
           </View>
           <View style={styles.complimentBadge}>
             <MessageCircle size={20} color="#3B82F6" />
             <Text style={styles.complimentCount}>56</Text>
-            <Text style={styles.complimentLabel}>Great Conversation</Text>
+            <Text style={styles.complimentLabel}>{t('feedback.great_conversation')}</Text>
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Recent Comments</Text>
+        <Text style={styles.sectionTitle}>{t('feedback.recent_comments')}</Text>
         <View style={styles.commentsList}>
           <View style={styles.commentCard}>
             <View style={styles.commentHeader}>
               <View style={styles.stars}><Star size={12} color="#FACC15" fill="#FACC15" /><Star size={12} color="#FACC15" fill="#FACC15" /><Star size={12} color="#FACC15" fill="#FACC15" /><Star size={12} color="#FACC15" fill="#FACC15" /><Star size={12} color="#FACC15" fill="#FACC15" /></View>
-              <Text style={styles.commentDate}>Sep 21, 2026</Text>
+              <Text style={styles.commentDate}>21 Sep</Text>
             </View>
-            <Text style={styles.commentText}>"Sarah was incredibly polite and the car smelled amazing. Safest driver I've had in Conakry!"</Text>
+            <Text style={styles.commentText}>"{t('feedback.excellent_service')} & {t('feedback.clean_car')}"</Text>
           </View>
           
           <View style={styles.commentCard}>
             <View style={styles.commentHeader}>
               <View style={styles.stars}><Star size={12} color="#FACC15" fill="#FACC15" /><Star size={12} color="#FACC15" fill="#FACC15" /><Star size={12} color="#FACC15" fill="#FACC15" /><Star size={12} color="#FACC15" fill="#FACC15" /><Star size={12} color="#FACC15" fill="#FACC15" /></View>
-              <Text style={styles.commentDate}>Sep 19, 2026</Text>
+              <Text style={styles.commentDate}>19 Sep</Text>
             </View>
-            <Text style={styles.commentText}>"Very smooth ride, navigated through the traffic brilliantly."</Text>
+            <Text style={styles.commentText}>"{t('feedback.great_conversation')}"</Text>
           </View>
         </View>
       </ScrollView>

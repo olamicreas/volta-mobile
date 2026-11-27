@@ -1,11 +1,13 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import { ArrowLeft, CreditCard, Plus, ChevronRight, Smartphone, Banknote } from 'lucide-react-native';
+import { ArrowLeft, CreditCard, Smartphone, Banknote } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import C from '../constants/colors';
+import { useTranslation } from '../constants/translations';
 
 export default function WalletScreen({ navigation, wallet }) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
@@ -13,35 +15,34 @@ export default function WalletScreen({ navigation, wallet }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <ArrowLeft size={24} color={C.lux900} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Wallet</Text>
+        <Text style={styles.headerTitle}>{t('wallet.title')}</Text>
         <View style={{width: 40}} />
       </View>
 
-            <ScrollView style={{ flex: 1, backgroundColor: '#F9FAFB', paddingTop: 24 }}>
-        
-      <View style={styles.balanceSection}>
-        <View style={styles.walletCard}>
-            <Text style={styles.walletLabel}>Volta Balance</Text>
+      <ScrollView style={{ flex: 1, backgroundColor: '#F9FAFB', paddingTop: 24 }}>
+        <View style={styles.balanceSection}>
+          <View style={styles.walletCard}>
+            <Text style={styles.walletLabel}>{t('wallet.balance')}</Text>
             <Text style={styles.walletAmount}>{wallet ? wallet.balance.toLocaleString() : '0'} GNF</Text>
-            <View style={styles.cinetBadge}><Text style={styles.cinetText}>Verified Wallet</Text></View>
+            <View style={styles.cinetBadge}><Text style={styles.cinetText}>{t('wallet.verified')}</Text></View>
+          </View>
         </View>
-      </View>
 
-        <Text style={styles.sectionTitle}>Supported Payment Methods</Text>
+        <Text style={styles.sectionTitle}>{t('wallet.supported_methods')}</Text>
         <View style={styles.paymentList}>
           <View style={styles.paymentRow}>
             <View style={styles.iconWrap}><Banknote size={20} color="#05A357" /></View>
-            <Text style={styles.paymentText}>Cash to Driver (GNF)</Text>
+            <Text style={styles.paymentText}>{t('booking.pay_cash')}</Text>
           </View>
           <View style={{ height: 1, backgroundColor: '#F3F4F6', marginLeft: 64 }} />
           <View style={styles.paymentRow}>
             <View style={styles.iconWrap}><Smartphone size={20} color="#f59e0b" /></View>
-            <Text style={styles.paymentText}>Flutterwave (Mobile Money / GNF)</Text>
+            <Text style={styles.paymentText}>{t('booking.pay_flutterwave')}</Text>
           </View>
           <View style={{ height: 1, backgroundColor: '#F3F4F6', marginLeft: 64 }} />
           <View style={styles.paymentRow}>
             <View style={styles.iconWrap}><CreditCard size={20} color="#6366f1" /></View>
-            <Text style={styles.paymentText}>Stripe (Cards / USD)</Text>
+            <Text style={styles.paymentText}>{t('booking.pay_stripe')}</Text>
           </View>
         </View>
       </ScrollView>

@@ -3,9 +3,11 @@ import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-nati
 import { ArrowLeft, MapPin, Navigation, Receipt, HelpCircle } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import C from '../constants/colors';
+import { useTranslation } from '../constants/translations';
 
 export default function RideDetailScreen({ route, navigation }) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const ride = route?.params?.ride || {};
 
   return (
@@ -14,47 +16,47 @@ export default function RideDetailScreen({ route, navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <ArrowLeft size={24} color={C.lux900} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Ride Details</Text>
+        <Text style={styles.headerTitle}>{t('ride_detail.title')}</Text>
         <View style={{width: 40}} />
       </View>
 
       <ScrollView style={{ flex: 1 }}>
         <View style={styles.mapPlaceholder}>
-          <Text style={{color: '#9CA3AF'}}>Route Map Thumbnail</Text>
+          <Text style={{color: '#9CA3AF'}}>{t('search.plan_route')}</Text>
         </View>
 
         <View style={styles.infoSection}>
-          <Text style={styles.sectionTitle}>Trip Information</Text>
+          <Text style={styles.sectionTitle}>{t('ride_detail.trip_info')}</Text>
           <View style={styles.row}>
             <MapPin size={20} color={C.lux900} style={styles.icon} />
             <View>
-              <Text style={styles.label}>Drop-off</Text>
-              <Text style={styles.value}>{ride.dest_name || 'N/A'}</Text>
+              <Text style={styles.label}>{t('ride_detail.dropoff')}</Text>
+              <Text style={styles.value}>{ride.dest_name || t('common.na')}</Text>
             </View>
           </View>
           <View style={styles.row}>
             <Navigation size={20} color={C.lux900} style={styles.icon} />
             <View>
-              <Text style={styles.label}>Date & Time</Text>
-              <Text style={styles.value}>{ride.created_at ? new Date(ride.created_at).toLocaleString() : 'N/A'}</Text>
+              <Text style={styles.label}>{t('ride_detail.date_time')}</Text>
+              <Text style={styles.value}>{ride.created_at ? new Date(ride.created_at).toLocaleString() : t('common.na')}</Text>
             </View>
           </View>
         </View>
 
         <View style={styles.infoSection}>
-          <Text style={styles.sectionTitle}>Payment</Text>
+          <Text style={styles.sectionTitle}>{t('ride_detail.payment')}</Text>
           <View style={[styles.row, { justifyContent: 'space-between' }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Receipt size={20} color={C.lux900} style={styles.icon} />
-              <Text style={styles.value}>Total ({ride.vehicle_type || 'Unknown'})</Text>
+              <Text style={styles.value}>{t('ride_detail.total')} ({ride.vehicle_type || 'Volta'})</Text>
             </View>
             <Text style={[styles.value, { fontWeight: '800' }]}>{(ride.fare_amount ?? 0).toLocaleString()} GNF</Text>
           </View>
         </View>
 
-        <TouchableOpacity style={styles.supportBtn}>
+        <TouchableOpacity style={styles.supportBtn} onPress={() => navigation.navigate('Support')}>
           <HelpCircle size={20} color="#fff" />
-          <Text style={styles.supportBtnText}>Report an Issue</Text>
+          <Text style={styles.supportBtnText}>{t('ride_detail.report_issue')}</Text>
         </TouchableOpacity>
       </ScrollView>
     </View>

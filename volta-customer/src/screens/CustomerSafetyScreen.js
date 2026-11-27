@@ -3,9 +3,11 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { ArrowLeft, ShieldAlert, PhoneCall, Share2 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import C from '../constants/colors';
+import { useTranslation } from '../constants/translations';
 
 export default function CustomerSafetyScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
@@ -13,7 +15,7 @@ export default function CustomerSafetyScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <ArrowLeft size={24} color={C.lux900} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Safety Toolkit</Text>
+        <Text style={styles.headerTitle}>{t('safety.title')}</Text>
         <View style={{width: 40}} />
       </View>
 
@@ -22,23 +24,23 @@ export default function CustomerSafetyScreen({ navigation }) {
           <View style={styles.emergencyIconWrap}>
             <PhoneCall size={32} color="#fff" />
           </View>
-          <Text style={styles.emergencyTitle}>Call Emergency Services</Text>
-          <Text style={styles.emergencySub}>Share your live location and trip details with 911</Text>
+          <Text style={styles.emergencyTitle}>{t('safety.call_911')}</Text>
+          <Text style={styles.emergencySub}>{t('safety.call_911_sub')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.featureBtn}>
           <View style={styles.featureIconWrap}><Share2 size={24} color={C.lux900} /></View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.featureTitle}>Share Trip Status</Text>
-            <Text style={styles.featureSub}>Send a live tracking link to friends or family</Text>
+            <Text style={styles.featureTitle}>{t('safety.share_status')}</Text>
+            <Text style={styles.featureSub}>{t('safety.share_status_sub')}</Text>
           </View>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.featureBtn}>
           <View style={styles.featureIconWrap}><ShieldAlert size={24} color={C.lux900} /></View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.featureTitle}>Report Safety Issue</Text>
-            <Text style={styles.featureSub}>Driver is driving unsafely or you feel uncomfortable</Text>
+            <Text style={styles.featureTitle}>{t('safety.report_issue')}</Text>
+            <Text style={styles.featureSub}>{t('safety.report_issue_sub')}</Text>
           </View>
         </TouchableOpacity>
       </View>

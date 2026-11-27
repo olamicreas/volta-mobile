@@ -1,19 +1,22 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Dimensions, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PhoneCall, MapPin, X } from 'lucide-react-native';
+import { PhoneCall, X } from 'lucide-react-native';
 import C from '../constants/colors';
+import { useTranslation } from '../constants/translations';
 
 const { width, height } = Dimensions.get('window');
 
 export default function SafetyScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const onClose = () => navigation.goBack();
+
   return (
     <View style={[styles.container, { paddingTop: insets.top }]} pointerEvents="auto">
       <ScrollView style={{flex: 1}} contentContainerStyle={styles.sheet}>
         <View style={styles.sheetHeader}>
-          <Text style={styles.sheetTitle}>Safety Toolkit</Text>
+          <Text style={styles.sheetTitle}>{t('safety.title')}</Text>
           <TouchableOpacity onPress={onClose} style={styles.sheetClose}>
             <X size={24} color="#fff" />
           </TouchableOpacity>
@@ -23,27 +26,27 @@ export default function SafetyScreen({ navigation }) {
           <View style={styles.emergencyIconWrap}>
             <PhoneCall size={32} color="#fff" />
           </View>
-          <Text style={styles.emergencyTitle}>Emergency Assistance</Text>
-          <Text style={styles.emergencySub}>Dial 911 and share live location with authorities</Text>
+          <Text style={styles.emergencyTitle}>{t('safety.emergency_title')}</Text>
+          <Text style={styles.emergencySub}>{t('safety.emergency_sub')}</Text>
         </TouchableOpacity>
 
         <View style={styles.featureBox}>
           <View style={{ flex: 1, paddingRight: 16 }}>
-            <Text style={styles.featureTitle}>Share My Trip</Text>
-            <Text style={styles.featureSub}>Let loved ones track your location</Text>
+            <Text style={styles.featureTitle}>{t('safety.share_title')}</Text>
+            <Text style={styles.featureSub}>{t('safety.share_sub')}</Text>
           </View>
           <TouchableOpacity style={styles.featureBtn}>
-            <Text style={styles.featureBtnText}>Setup</Text>
+            <Text style={styles.featureBtnText}>{t('safety.setup_btn')}</Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.featureBox}>
           <View style={{ flex: 1, paddingRight: 16 }}>
-            <Text style={styles.featureTitle}>Audio Recording</Text>
-            <Text style={styles.featureSub}>Record audio during trips for safety</Text>
+            <Text style={styles.featureTitle}>{t('safety.audio_title')}</Text>
+            <Text style={styles.featureSub}>{t('safety.audio_sub')}</Text>
           </View>
           <TouchableOpacity style={styles.featureBtn}>
-            <Text style={styles.featureBtnText}>Enable</Text>
+            <Text style={styles.featureBtnText}>{t('safety.enable_btn')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

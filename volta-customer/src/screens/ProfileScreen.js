@@ -2,17 +2,19 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image, Dimensions } from 'react-native';
 import { X } from 'lucide-react-native';
 import C from '../constants/colors';
+import { useTranslation } from '../constants/translations';
 
 const { width, height } = Dimensions.get('window');
 
 export default function ProfileScreen({ onClose, profile }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.container} pointerEvents="auto">
       <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} />
       <View style={styles.sheet}>
         <View style={styles.sheetBar} />
         <View style={styles.sheetHeader}>
-          <Text style={styles.sheetTitle}>My Profile</Text>
+          <Text style={styles.sheetTitle}>{t('account.profile_details')}</Text>
           <TouchableOpacity onPress={onClose} style={styles.sheetClose}>
             <X size={18} color={C.lux900} />
           </TouchableOpacity>
@@ -30,11 +32,11 @@ export default function ProfileScreen({ onClose, profile }) {
           <Text style={styles.profileName}>{profile ? `${profile.first_name || 'Valued'} ${profile.last_name || 'Member'}` : 'Volta Member'}</Text>
           <Text style={styles.profilePhone}>{profile ? profile.phone_number : ''}</Text>
           <View style={styles.profileBadge}>
-            <Text style={styles.profileBadgeText}>Volta Black Member</Text>
+            <Text style={styles.profileBadgeText}>{t('account.tier')}</Text>
           </View>
         </View>
         <TouchableOpacity style={styles.sheetBtn} onPress={onClose}>
-          <Text style={styles.sheetBtnText}>Close</Text>
+          <Text style={styles.sheetBtnText}>{t('common.close')}</Text>
         </TouchableOpacity>
       </View>
     </View>

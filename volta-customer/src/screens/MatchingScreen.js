@@ -2,10 +2,12 @@ import React, { useRef, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated, Easing, Dimensions } from 'react-native';
 import { Loader2 } from 'lucide-react-native';
 import C from '../constants/colors';
+import { useTranslation } from '../constants/translations';
 
 const { width, height } = Dimensions.get('window');
 
 export default function MatchingScreen({ vehicle, onCancel }) {
+  const { t } = useTranslation();
   const ring1 = useRef(new Animated.Value(0)).current;
   const ring2 = useRef(new Animated.Value(0)).current;
   const spin = useRef(new Animated.Value(0)).current;
@@ -51,11 +53,11 @@ export default function MatchingScreen({ vehicle, onCancel }) {
         </View>
       </View>
 
-      <Text style={styles.title}>Locating Chauffeur</Text>
-      <Text style={styles.sub}>Connecting to {vehicle || 'Volta Black'}...</Text>
+      <Text style={styles.title}>{t('matching.locating_chauffeur')}</Text>
+      <Text style={styles.sub}>{t('matching.connecting_to', { vehicle: vehicle || 'Volta Black' })}</Text>
 
       <TouchableOpacity style={styles.cancelBtn} onPress={onCancel} activeOpacity={0.8}>
-        <Text style={styles.cancelText}>Cancel Request</Text>
+        <Text style={styles.cancelText}>{t('matching.cancel')}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -68,7 +70,6 @@ const styles = StyleSheet.create({
     left: 0,
     width: width,
     height: height,
-    // Increased opacity slightly to compensate for the removed blur filter
     backgroundColor: 'rgba(11,16,30,0.95)',
     justifyContent: 'center',
     alignItems: 'center',

@@ -1,33 +1,35 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  KeyboardAvoidingView, Platform, Dimensions, ScrollView, Linking, Alert, Keyboard
+  KeyboardAvoidingView, Platform, Dimensions, ScrollView, Linking, Alert, Keyboard, Image
 } from 'react-native';
 import { ArrowLeft, Send, Phone, User as UserIcon, Check } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import C from '../constants/colors';
 import socket from '../services/socket';
 import api from '../services/api';
+import { useTranslation } from '../constants/translations';
 
 const { width } = Dimensions.get('window');
 
-const QUICK_REPLIES = [
-  "I'm outside waiting",
-  "Be right there in 2 mins",
-  "Where are you?",
-  "Traffic is heavy here",
-  "Thanks, see you soon!"
-];
-
 export default function ChatScreen({ onClose, role = 'CUSTOMER', trip, messages = [], setMessages }) {
+  const { t } = useTranslation();
   const tripId = trip?.trip_id || trip?.id;
-  const driverName = trip?.driver?.name || 'Chauffeur';
-  const driverVehicle = trip?.driver?.vehicle ? `${trip.driver.vehicle} · ${trip?.driver?.plate || ''}` : 'Volta Driver';
+  const driverName = trip?.driver?.name || t('receipt.chauffeur');
+  const driverVehicle = trip?.driver?.vehicle ? `${trip.driver.vehicle} · ${trip?.driver?.plate || ''}` : 'Volta Chauffeur';
   const [text, setText] = useState('');
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const insets = useSafeAreaInsets();
   const scrollViewRef = useRef(null);
+
+  const quickReplies = [
+    t('chat.reply_waiting'),
+    t('chat.reply_2mins'),
+    t('chat.reply_where'),
+    t('chat.reply_traffic'),
+    t('chat.reply_thanks')
+  ];
 
   useEffect(() => {
     const showSub = Keyboard.addListener(
@@ -148,7 +150,7 @@ export default function ChatScreen({ onClose, role = 'CUSTOMER', trip, messages 
           onPress={async () => {
             const phone = trip?.driver?.phone;
             if (!phone) {
-              Alert.alert('Phone Unavailable', 'The driver has not provided a contact number.');
+              Alert.alert(t('active.phone_unavailable'), t('active.driver_no_phone'));
               return;
             }
             const clean = phone.replace(/[^\d+]/g, '');
@@ -158,11 +160,11 @@ export default function ChatScreen({ onClose, role = 'CUSTOMER', trip, messages 
               if (supported) {
                 await Linking.openURL(url);
               } else {
-                Alert.alert('Call Not Supported', `Phone calls cannot be placed directly from this device or simulator.\n\nDriver phone: ${phone}`);
+                Alert.alert(t('active.call_not_supported'), `${t('active.call_not_supported')}\n\n${phone}`);
               }
             } catch (err) {
               console.warn('[Call Error]', err);
-              Alert.alert('Call Failed', `Could not open dialer for ${phone}`);
+              Alert.alert(t('active.call_failed'), `${t('active.call_failed')} (${phone})`);
             }
           }}
         >
@@ -184,8 +186,8 @@ export default function ChatScreen({ onClose, role = 'CUSTOMER', trip, messages 
         >
           {messages.length === 0 && !isLoadingHistory && (
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyTitle}>Chat with your driver</Text>
-              <Text style={styles.emptySub}>Coordinate pickup details or ask any trip-related questions.</Text>
+              <Text style={styles.emptyTitle}>{t('chat.empty_title')}</Text>
+              <Text style={styles.emptySub}>{t('chat.empty_sub')}</Text>
             </View>
           )}
 
@@ -222,7 +224,7 @@ export default function ChatScreen({ onClose, role = 'CUSTOMER', trip, messages 
         {/* ── QUICK REPLIES ─────────────────────────────── */}
         <View style={styles.quickRepliesArea}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quickRepliesScroll}>
-            {QUICK_REPLIES.map((reply, i) => (
+            {quickReplies.map((reply, i) => (
               <TouchableOpacity
                 key={i}
                 style={styles.chip}
@@ -248,7 +250,7 @@ export default function ChatScreen({ onClose, role = 'CUSTOMER', trip, messages 
         >
           <TextInput
             style={styles.input}
-            placeholder="Type a message to your driver..."
+            placeholder={t('chat.placeholder')}
             placeholderTextColor="#9CA3AF"
             value={text}
             onChangeText={setText}
@@ -271,89 +273,127 @@ export default function ChatScreen({ onClose, role = 'CUSTOMER', trip, messages 
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFFFFF', zIndex: 1000, elevation: 100 },
-
-  // Header
+  container: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width,
+    height: '100%',
+    backgroundColor: '#fff',
+    zIndex: 998,
+  },
   header: {
-    paddingBottom: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 16,
-    backgroundColor: '#FFFFFF',
+    paddingBottom: 14,
     borderBottomWidth: 1,
     borderBottomColor: '#F3F4F6',
-    flexDirection: 'row',
+    backgroundColor: '#fff',
+  },
+  backBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#F3F4F6',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
+    marginRight: 12,
   },
-  backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F9FAFB', alignItems: 'center', justifyContent: 'center' },
-  headerInfo: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 12 },
-  avatarCircle: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#E5E7EB' },
-  headerTitle: { fontSize: 16, fontWeight: '800', color: C.lux900 },
-  headerSub: { fontSize: 12, color: C.gray500, fontWeight: '500', marginTop: 1 },
-  callBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F9FAFB', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#E5E7EB' },
-
-  // Chat Area
-  chatArea: { flex: 1, backgroundColor: '#F9FAFB' },
-  chatContent: { padding: 16, paddingBottom: 24 },
-
-  emptyContainer: { alignItems: 'center', justifyContent: 'center', marginTop: 80, paddingHorizontal: 32 },
-  emptyTitle: { fontSize: 18, fontWeight: '800', color: C.lux900, marginBottom: 8 },
-  emptySub: { fontSize: 14, color: C.gray500, textAlign: 'center', lineHeight: 20 },
-
-  bubbleWrapper: { marginBottom: 14, maxWidth: '82%' },
-  myWrapper: { alignSelf: 'flex-end', alignItems: 'flex-end' },
-  theirWrapper: { alignSelf: 'flex-start', alignItems: 'flex-start' },
-
-  senderLabel: { fontSize: 11, fontWeight: '600', color: '#6B7280', marginBottom: 4, marginLeft: 8 },
-  bubble: { paddingHorizontal: 16, paddingVertical: 12, borderRadius: 20 },
-  myBubble: { backgroundColor: C.lux900, borderBottomRightRadius: 4 },
-  theirBubble: { backgroundColor: '#FFFFFF', borderBottomLeftRadius: 4, borderWidth: 1, borderColor: '#E5E7EB' },
-
-  msgText: { fontSize: 15, lineHeight: 21 },
-  myMsgText: { color: '#FFFFFF' },
-  theirMsgText: { color: '#111827' },
-
-  metaRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', marginTop: 4 },
-  timeText: { fontSize: 10, fontWeight: '500' },
-  myTimeText: { color: 'rgba(255,255,255,0.6)' },
-  theirTimeText: { color: '#9CA3AF' },
-
-  // Quick Replies
-  quickRepliesArea: { backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#F3F4F6', paddingVertical: 8 },
-  quickRepliesScroll: { paddingHorizontal: 12, gap: 8 },
-  chip: { backgroundColor: '#F3F4F6', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB' },
-  chipText: { fontSize: 13, fontWeight: '600', color: C.lux900 },
-
-  // Input Area
-  inputArea: {
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    backgroundColor: '#FFFFFF',
-    flexDirection: 'row',
+  headerInfo: { flex: 1, flexDirection: 'row', alignItems: 'center' },
+  avatarCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#F3F4F6',
     alignItems: 'center',
-    gap: 10,
-    borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    justifyContent: 'center',
+    marginRight: 10,
   },
-  input: {
-    flex: 1,
-    height: 48,
-    backgroundColor: '#F9FAFB',
-    borderRadius: 24,
-    paddingHorizontal: 18,
-    fontSize: 15,
-    color: '#111827',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  sendBtn: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: C.gold || '#D4AF37',
+  headerTitle: { fontSize: 16, fontWeight: '700', color: C.lux900 },
+  headerSub: { fontSize: 12, color: C.gray500, marginTop: 1 },
+  callBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#F3F4F6',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sendBtnDisabled: {
-    backgroundColor: '#E5E7EB',
+  chatArea: { flex: 1, backgroundColor: '#F9FAFB' },
+  chatContent: { padding: 16, paddingBottom: 8 },
+  emptyContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 60,
+    paddingHorizontal: 32,
   },
+  emptyTitle: { fontSize: 18, fontWeight: '700', color: C.lux900, marginBottom: 6 },
+  emptySub: { fontSize: 13, color: C.gray500, textAlign: 'center', lineHeight: 18 },
+  bubbleWrapper: { marginBottom: 12, maxWidth: '78%' },
+  myWrapper: { alignSelf: 'flex-end', alignItems: 'flex-end' },
+  theirWrapper: { alignSelf: 'flex-start', alignItems: 'flex-start' },
+  senderLabel: { fontSize: 11, color: C.gray500, marginBottom: 3, marginLeft: 4 },
+  bubble: { borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10 },
+  myBubble: {
+    backgroundColor: C.lux900,
+    borderBottomRightRadius: 4,
+  },
+  theirBubble: {
+    backgroundColor: '#fff',
+    borderBottomLeftRadius: 4,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  msgText: { fontSize: 15, lineHeight: 20 },
+  myMsgText: { color: '#fff' },
+  theirMsgText: { color: C.lux900 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', marginTop: 4 },
+  timeText: { fontSize: 10 },
+  myTimeText: { color: 'rgba(255,255,255,0.6)' },
+  theirTimeText: { color: '#9CA3AF' },
+  quickRepliesArea: {
+    backgroundColor: '#fff',
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
+    paddingVertical: 8,
+  },
+  quickRepliesScroll: { paddingHorizontal: 16, gap: 8 },
+  chip: {
+    backgroundColor: '#F3F4F6',
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 100,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  chipText: { fontSize: 13, color: C.lux900, fontWeight: '500' },
+  inputArea: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    backgroundColor: '#fff',
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
+    gap: 10,
+  },
+  input: {
+    flex: 1,
+    height: 44,
+    backgroundColor: '#F3F4F6',
+    borderRadius: 22,
+    paddingHorizontal: 16,
+    fontSize: 15,
+    color: C.lux900,
+  },
+  sendBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: C.lux900,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sendBtnDisabled: { backgroundColor: '#D1D5DB' },
 });

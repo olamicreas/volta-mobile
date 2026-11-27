@@ -7,11 +7,13 @@ import { PayWithFlutterwave } from 'flutterwave-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useStripe } from '@stripe/stripe-react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useTranslation } from '../constants/translations';
 
 const { width, height } = Dimensions.get('window');
 
 export default function ActiveTripScreen({ trip, onChat, onCall, routeInfo, paymentRequest, setPaymentRequest, unreadCount = 0 }) {
   const navigation = useNavigation();
+  const { t, isFrench } = useTranslation();
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
 
   const [overrideMethod, setOverrideMethod] = useState(null);
@@ -58,16 +60,16 @@ export default function ActiveTripScreen({ trip, onChat, onCall, routeInfo, paym
           })
         });
         if (verifyRes.ok) {
-          Alert.alert('Success', 'Payment successful! The trip is now complete.');
+          Alert.alert(t('common.success'), t('active.payment_success'));
           setPaymentRequest(null);
         } else {
-          Alert.alert('Verification Failed', 'Could not verify Flutterwave payment with the server.');
+          Alert.alert(t('common.error'), t('active.verify_failed'));
         }
       } catch(e) {
-        Alert.alert('Error', 'An unexpected error occurred verifying the payment.');
+        Alert.alert(t('common.error'), t('auth.network_error'));
       }
     } else {
-      Alert.alert('Payment Cancelled', 'Payment was not successful.');
+      Alert.alert(t('common.error'), t('active.payment_error'));
     }
   };
 
@@ -85,7 +87,7 @@ export default function ActiveTripScreen({ trip, onChat, onCall, routeInfo, paym
       const data = await res.json();
       
       if (!res.ok) {
-         Alert.alert('Payment Error', data.detail || 'Could not initiate Stripe payment');
+         Alert.alert(t('common.error'), data.detail || t('active.payment_error'));
          setStripeLoading(false);
          return;
       }
@@ -101,7 +103,7 @@ export default function ActiveTripScreen({ trip, onChat, onCall, routeInfo, paym
         const { error: presentError } = await presentPaymentSheet();
         if (presentError) {
            if (presentError.code !== 'Canceled') {
-             Alert.alert('Stripe Error', `Payment failed: ${presentError.message}`);
+             Alert.alert(t('common.error'), `${t('active.payment_error')}: ${presentError.message}`);
            }
         } else {
            // Verify on backend
@@ -116,18 +118,18 @@ export default function ActiveTripScreen({ trip, onChat, onCall, routeInfo, paym
              })
            });
            if (verifyRes.ok) {
-             Alert.alert('Success', 'Payment successful! The trip is now complete.');
+             Alert.alert(t('common.success'), t('active.payment_success'));
              setPaymentRequest(null);
            } else {
-             Alert.alert('Verification Failed', 'Could not verify payment with the server.');
+             Alert.alert(t('common.error'), t('active.verify_failed'));
            }
         }
       } else {
-        Alert.alert('Stripe Error', `Initialization failed: ${error.message}`);
+        Alert.alert(t('common.error'), error.message);
       }
     } catch (e) {
       console.error(e);
-      Alert.alert('Error', 'An unexpected error occurred during payment.');
+      Alert.alert(t('common.error'), t('auth.network_error'));
     } finally {
       setStripeLoading(false);
     }
@@ -135,8 +137,8 @@ export default function ActiveTripScreen({ trip, onChat, onCall, routeInfo, paym
 
   const status = trip?.status || 'ACCEPTED';
 
-  const headerLabel = status === 'ARRIVED' ? 'Driver is here' : status === 'IN_PROGRESS' ? 'Heading to' : 'Arriving In';
-  const headerTime = status === 'ARRIVED' ? 'Now' : status === 'IN_PROGRESS' ? 'Destination' : (routeInfo?.duration ? routeInfo.duration : '-- Min');
+  const headerLabel = status === 'ARRIVED' ? t('active.driver_is_here') : status === 'IN_PROGRESS' ? t('active.heading_to') : t('active.arriving_in');
+  const headerTime = status === 'ARRIVED' ? t('common.now') : status === 'IN_PROGRESS' ? t('active.destination') : (routeInfo?.duration ? routeInfo.duration : t('common.loading'));
 
   return (
     <View style={styles.container} pointerEvents="box-none">
@@ -152,8 +154,8 @@ export default function ActiveTripScreen({ trip, onChat, onCall, routeInfo, paym
           </View>
         </View>
         <View style={styles.islandRight}>
-          <Text style={styles.plateText}>{trip?.driver?.plate || 'Volta Chauffeur'}</Text>
-          <Text style={styles.vehicleTypeText}>{trip?.driver?.vehicle || trip?.vehicle_type || 'Volta Ride'}</Text>
+          <Text style={styles.plateText}>{trip?.driver?.plate || (isFrench ? 'Chauffeur Volta' : 'Volta Chauffeur')}</Text>
+          <Text style={styles.vehicleTypeText}>{trip?.driver?.vehicle || trip?.vehicle_type || (isFrench ? 'Course Volta' : 'Volta Ride')}</Text>
         </View>
       </BlurView>
 
@@ -173,8 +175,8 @@ export default function ActiveTripScreen({ trip, onChat, onCall, routeInfo, paym
               </View>
             </View>
             <View>
-              <Text style={styles.driverName}>{trip?.driver?.name || 'Driver'}</Text>
-              <Text style={styles.driverTitle}>{trip?.driver?.vehicle || 'Professional Chauffeur'}</Text>
+              <Text style={styles.driverName}>{trip?.driver?.name || (isFrench ? 'Chauffeur' : 'Driver')}</Text>
+              <Text style={styles.driverTitle}>{trip?.driver?.vehicle || (isFrench ? 'Chauffeur Professionnel' : 'Professional Chauffeur')}</Text>
             </View>
           </View>
           <View style={styles.driverActions}>
@@ -196,13 +198,13 @@ export default function ActiveTripScreen({ trip, onChat, onCall, routeInfo, paym
 
         {/* Safety & Share row */}
         <View style={styles.safetyRow}>
-          <TouchableOpacity style={styles.safetyBtn}>
+          <TouchableOpacity style={styles.safetyBtn} onPress={() => navigation.navigate('CustomerSafety')}>
             <Shield size={16} color="#16a34a" />
-            <Text style={styles.safetyBtnText}>Safety</Text>
+            <Text style={styles.safetyBtnText}>{t('active.safety')}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.safetyBtn}>
             <Share2 size={16} color="#2563eb" />
-            <Text style={styles.safetyBtnText}>Share ETA</Text>
+            <Text style={styles.safetyBtnText}>{t('active.share_eta')}</Text>
           </TouchableOpacity>
         </View>
       </BlurView>
@@ -214,19 +216,19 @@ export default function ActiveTripScreen({ trip, onChat, onCall, routeInfo, paym
             <View style={styles.paymentIconCircle}>
               <CheckCircle size={32} color="#16a34a" />
             </View>
-            <Text style={styles.paymentTitle}>Trip Completed</Text>
+            <Text style={styles.paymentTitle}>{t('active.trip_completed')}</Text>
             <Text style={styles.paymentSubtitle}>
               {currentMethod === 'STRIPE'
-                ? 'Your chauffeur has arrived. Settle fare via Stripe Card.'
+                ? t('active.settle_stripe')
                 : currentMethod === 'FLUTTERWAVE'
-                ? 'Your chauffeur has arrived. Settle fare via Flutterwave.'
-                : 'Your chauffeur has arrived. Please settle fare in cash.'}
+                ? t('active.settle_flutterwave')
+                : t('active.settle_cash')}
             </Text>
             
             <View style={styles.amountBox}>
               <Text style={styles.amountValue}>{formattedAmount}</Text>
               <Text style={styles.amountSubtext}>
-                {currentMethod === 'STRIPE' ? 'USD · Charged to Card' : 'GNF · Total Trip Fare'}
+                {currentMethod === 'STRIPE' ? (isFrench ? 'USD · Débité sur carte' : 'USD · Charged to Card') : (isFrench ? 'GNF · Montant total de la course' : 'GNF · Total Trip Fare')}
               </Text>
             </View>
 
@@ -241,7 +243,7 @@ export default function ActiveTripScreen({ trip, onChat, onCall, routeInfo, paym
                   {stripeLoading ? (
                     <ActivityIndicator color="#fff" />
                   ) : (
-                    <Text style={styles.payBtnText}>Pay {formattedAmount} with Card</Text>
+                    <Text style={styles.payBtnText}>{t('active.pay_card_btn', { amount: formattedAmount })}</Text>
                   )}
                 </TouchableOpacity>
               )}
@@ -266,7 +268,7 @@ export default function ActiveTripScreen({ trip, onChat, onCall, routeInfo, paym
                       {props.isInitializing ? (
                         <ActivityIndicator color="#fff" />
                       ) : (
-                        <Text style={styles.payBtnText}>Pay {formattedAmount} via Flutterwave</Text>
+                        <Text style={styles.payBtnText}>{t('active.pay_flutterwave_btn', { amount: formattedAmount })}</Text>
                       )}
                     </TouchableOpacity>
                   )}
@@ -276,9 +278,9 @@ export default function ActiveTripScreen({ trip, onChat, onCall, routeInfo, paym
               {currentMethod === 'CASH' && (
                 <View style={styles.cashWaitCard}>
                   <ActivityIndicator size="small" color="#05A357" style={{ marginBottom: 8 }} />
-                  <Text style={styles.cashWaitTitle}>Pay Cash to Driver</Text>
+                  <Text style={styles.cashWaitTitle}>{t('active.pay_cash_title')}</Text>
                   <Text style={styles.cashWaitSub}>
-                    Please hand {formattedAmount} to your chauffeur. Waiting for chauffeur confirmation...
+                    {t('active.pay_cash_sub', { amount: formattedAmount })}
                   </Text>
                 </View>
               )}
@@ -287,18 +289,18 @@ export default function ActiveTripScreen({ trip, onChat, onCall, routeInfo, paym
             {/* OPTIONAL CHANGE METHOD ACCORDION */}
             {!showMethodSelector ? (
               <TouchableOpacity onPress={() => setShowMethodSelector(true)} style={styles.switchMethodBtn}>
-                <Text style={styles.switchMethodText}>Change payment method</Text>
+                <Text style={styles.switchMethodText}>{t('active.switch_payment')}</Text>
               </TouchableOpacity>
             ) : (
               <View style={styles.selectorCard}>
-                <Text style={styles.selectorTitle}>Select Payment Method:</Text>
+                <Text style={styles.selectorTitle}>{t('booking.payment_method_title')}:</Text>
                 <TouchableOpacity 
                   style={[styles.selectorOption, currentMethod === 'STRIPE' && styles.selectorOptionActive]}
                   onPress={() => { setOverrideMethod('STRIPE'); setShowMethodSelector(false); }}
                 >
                   <CreditCard size={18} color={currentMethod === 'STRIPE' ? '#6366f1' : C.gray500} />
                   <Text style={[styles.selectorOptionText, currentMethod === 'STRIPE' && styles.selectorOptionTextActive]}>
-                    Stripe (USD Card)
+                    {t('booking.pay_stripe')}
                   </Text>
                 </TouchableOpacity>
 
@@ -308,7 +310,7 @@ export default function ActiveTripScreen({ trip, onChat, onCall, routeInfo, paym
                 >
                   <Smartphone size={18} color={currentMethod === 'FLUTTERWAVE' ? '#f59e0b' : C.gray500} />
                   <Text style={[styles.selectorOptionText, currentMethod === 'FLUTTERWAVE' && styles.selectorOptionTextActive]}>
-                    Flutterwave (Mobile Money / GNF)
+                    {t('booking.pay_flutterwave')}
                   </Text>
                 </TouchableOpacity>
 
@@ -318,7 +320,7 @@ export default function ActiveTripScreen({ trip, onChat, onCall, routeInfo, paym
                 >
                   <Banknote size={18} color={currentMethod === 'CASH' ? '#05A357' : C.gray500} />
                   <Text style={[styles.selectorOptionText, currentMethod === 'CASH' && styles.selectorOptionTextActive]}>
-                    Cash to Driver (GNF)
+                    {t('booking.pay_cash')}
                   </Text>
                 </TouchableOpacity>
               </View>

@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
-import { ArrowLeft, Wallet, Building, ChevronRight, Activity } from 'lucide-react-native';
+import { ArrowLeft, Wallet } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import C from '../constants/colors';
 import api from '../services/api';
+import { useTranslation } from '../constants/translations';
 
 export default function WalletScreen({ navigation, wallet }) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const [walletData, setWalletData] = useState(wallet || null);
   const [profile, setProfile] = useState(null);
   const [tripsCount, setTripsCount] = useState(0);
@@ -43,40 +45,40 @@ export default function WalletScreen({ navigation, wallet }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <ArrowLeft size={24} color="#fff" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Earnings & Wallet</Text>
+        <Text style={styles.headerTitle}>{t('wallet.title')}</Text>
         <View style={{width: 40}} />
       </View>
 
       <ScrollView style={{ flex: 1 }}>
         <View style={styles.balanceSection}>
-          <Text style={styles.balanceLabel}>Available Balance</Text>
+          <Text style={styles.balanceLabel}>{t('wallet.available_balance')}</Text>
           <Text style={styles.balanceAmount}>{balance.toLocaleString()} {currency}</Text>
           <TouchableOpacity style={styles.cashOutBtn}>
-            <Text style={styles.cashOutBtnText}>Cash Out Now</Text>
+            <Text style={styles.cashOutBtnText}>{t('wallet.cash_out')}</Text>
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.sectionTitle}>Summary</Text>
+        <Text style={styles.sectionTitle}>{t('wallet.summary')}</Text>
         <View style={styles.statsCard}>
           <View style={styles.statRow}>
             <View>
-              <Text style={styles.statLabel}>Completed Trips</Text>
+              <Text style={styles.statLabel}>{t('wallet.completed_trips')}</Text>
               <Text style={styles.statVal}>{tripsCount}</Text>
             </View>
             <View>
-              <Text style={styles.statLabel}>Rating</Text>
+              <Text style={styles.statLabel}>{t('wallet.rating')}</Text>
               <Text style={styles.statVal}>{(profile?.rating || 5.0).toFixed(1)} ★</Text>
             </View>
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Payout Account</Text>
+        <Text style={styles.sectionTitle}>{t('wallet.payout_account')}</Text>
         <View style={styles.listGroup}>
           <View style={styles.row}>
             <View style={styles.iconWrap}><Wallet size={20} color="#fff" /></View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.rowTitle}>Registered Payout Phone</Text>
-              <Text style={styles.rowSub}>{profile?.phone_number || 'No phone registered'}</Text>
+              <Text style={styles.rowTitle}>{t('wallet.registered_phone')}</Text>
+              <Text style={styles.rowSub}>{profile?.phone_number || t('wallet.no_phone')}</Text>
             </View>
           </View>
         </View>
@@ -98,12 +100,11 @@ const styles = StyleSheet.create({
   sectionTitle: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12, fontSize: 13, fontWeight: '700', color: '#A1A1AA', textTransform: 'uppercase' },
   statsCard: { backgroundColor: 'rgba(255,255,255,0.05)', marginHorizontal: 16, borderRadius: 16, padding: 20, marginBottom: 24 },
   statRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  statLabel: { color: '#A1A1AA', fontSize: 13, fontWeight: '600', marginBottom: 4 },
-  statVal: { color: '#fff', fontSize: 24, fontWeight: '800' },
-  listGroup: { backgroundColor: 'rgba(255,255,255,0.02)', borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  row: { flexDirection: 'row', alignItems: 'center', padding: 16, paddingHorizontal: 20 },
-  iconWrap: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', marginRight: 16 },
-  rowTitle: { fontSize: 16, fontWeight: '600', color: '#fff', marginBottom: 2 },
+  statLabel: { fontSize: 13, color: '#A1A1AA', marginBottom: 4 },
+  statVal: { fontSize: 20, fontWeight: '700', color: '#fff' },
+  listGroup: { backgroundColor: 'rgba(255,255,255,0.02)', borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.1)', marginBottom: 40 },
+  row: { flexDirection: 'row', alignItems: 'center', padding: 20 },
+  iconWrap: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', marginRight: 16 },
+  rowTitle: { fontSize: 16, fontWeight: '600', color: '#fff', marginBottom: 4 },
   rowSub: { fontSize: 13, color: '#A1A1AA' },
-  divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.1)', marginLeft: 76 }
 });

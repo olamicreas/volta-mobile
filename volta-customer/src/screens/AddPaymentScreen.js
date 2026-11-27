@@ -3,9 +3,11 @@ import { View, Text, TouchableOpacity, StyleSheet, TextInput, ScrollView, Image,
 import { ArrowLeft, CreditCard, Smartphone, ShieldCheck } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import C from '../constants/colors';
+import { useTranslation } from '../constants/translations';
 
 export default function AddPaymentScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const [method, setMethod] = useState('CARD'); // MOBILE or CARD
 
   return (
@@ -14,7 +16,7 @@ export default function AddPaymentScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <ArrowLeft size={24} color={C.lux900} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Add Payment Method</Text>
+        <Text style={styles.headerTitle}>{t('payment.add_title')}</Text>
         <View style={{width: 40}} />
       </View>
 
@@ -31,11 +33,11 @@ export default function AddPaymentScreen({ navigation }) {
         <View style={styles.tabs}>
           <TouchableOpacity style={[styles.tab, method === 'MOBILE' && styles.tabActive]} onPress={() => setMethod('MOBILE')}>
             <Smartphone size={20} color={method === 'MOBILE' ? '#fff' : C.gray500} />
-            <Text style={[styles.tabText, method === 'MOBILE' && styles.tabTextActive]}>Mobile Money</Text>
+            <Text style={[styles.tabText, method === 'MOBILE' && styles.tabTextActive]}>{t('payment.mobile_money')}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.tab, method === 'CARD' && styles.tabActive]} onPress={() => setMethod('CARD')}>
             <CreditCard size={20} color={method === 'CARD' ? '#fff' : C.gray500} />
-            <Text style={[styles.tabText, method === 'CARD' && styles.tabTextActive]}>Credit Card</Text>
+            <Text style={[styles.tabText, method === 'CARD' && styles.tabTextActive]}>{t('payment.credit_card')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -43,10 +45,10 @@ export default function AddPaymentScreen({ navigation }) {
           <View style={styles.formSection}>
             <View style={{flexDirection: 'row', alignItems: 'center', marginBottom: 24, backgroundColor: 'rgba(16,185,129,0.1)', padding: 16, borderRadius: 12}}>
                <ShieldCheck size={24} color="#10B981" />
-               <Text style={{marginLeft: 12, flex: 1, color: '#047857', fontWeight: '600'}}>Secured by Cinetpay Mobile API</Text>
+               <Text style={{marginLeft: 12, flex: 1, color: '#047857', fontWeight: '600'}}>{t('payment.cinetpay_sec')}</Text>
             </View>
 
-            <Text style={styles.formLabel}>Select Provider</Text>
+            <Text style={styles.formLabel}>{t('payment.select_provider')}</Text>
             <View style={{ flexDirection: 'row', gap: 12, marginBottom: 24 }}>
               <TouchableOpacity style={[styles.providerBtn, { borderColor: '#FF7900' }]}>
                 <Text style={[styles.providerText, { color: '#FF7900' }]}>Orange</Text>
@@ -56,31 +58,31 @@ export default function AddPaymentScreen({ navigation }) {
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.formLabel}>Mobile Number</Text>
-            <TextInput style={styles.input} placeholder="+224 00 00 00 00" keyboardType="phone-pad" />
+            <Text style={styles.formLabel}>{t('payment.mobile_number')}</Text>
+            <TextInput style={styles.input} placeholder="+224 00 00 00 00" placeholderTextColor={C.gray400} keyboardType="phone-pad" />
             
             <TouchableOpacity style={styles.saveBtn}>
-              <Text style={styles.saveBtnText}>Link Mobile Account</Text>
+              <Text style={styles.saveBtnText}>{t('payment.link_mobile')}</Text>
             </TouchableOpacity>
           </View>
         ) : (
           <View style={styles.formSection}>
-            <Text style={styles.formLabel}>Card Number</Text>
-            <TextInput style={styles.input} placeholder="0000 0000 0000 0000" keyboardType="number-pad" />
+            <Text style={styles.formLabel}>{t('payment.card_number')}</Text>
+            <TextInput style={styles.input} placeholder="0000 0000 0000 0000" placeholderTextColor={C.gray400} keyboardType="number-pad" />
             
             <View style={{ flexDirection: 'row', gap: 16 }}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.formLabel}>Expiry Date</Text>
-                <TextInput style={styles.input} placeholder="MM/YY" />
+                <Text style={styles.formLabel}>{t('payment.expiry')}</Text>
+                <TextInput style={styles.input} placeholder="MM/YY" placeholderTextColor={C.gray400} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.formLabel}>CVV</Text>
-                <TextInput style={styles.input} placeholder="123" keyboardType="number-pad" secureTextEntry />
+                <Text style={styles.formLabel}>{t('payment.cvv')}</Text>
+                <TextInput style={styles.input} placeholder="123" placeholderTextColor={C.gray400} keyboardType="number-pad" secureTextEntry />
               </View>
             </View>
 
             <TouchableOpacity style={styles.saveBtn}>
-              <Text style={styles.saveBtnText}>Save Card</Text>
+              <Text style={styles.saveBtnText}>{t('payment.save_card')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -98,13 +100,13 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', margin: 20, backgroundColor: '#fff', borderRadius: 12, padding: 4, borderWidth: 1, borderColor: '#E5E7EB' },
   tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 12, borderRadius: 8, gap: 8 },
   tabActive: { backgroundColor: C.lux900 },
-  tabText: { fontSize: 14, fontWeight: '700', color: C.gray500 },
+  tabText: { fontSize: 14, fontWeight: '600', color: C.gray500 },
   tabTextActive: { color: '#fff' },
-  formSection: { padding: 20 },
-  formLabel: { fontSize: 13, fontWeight: '700', color: '#6B7280', marginBottom: 8 },
-  input: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, paddingHorizontal: 16, height: 56, fontSize: 16, fontWeight: '600', color: C.lux900, marginBottom: 24 },
-  providerBtn: { flex: 1, height: 56, backgroundColor: '#fff', borderWidth: 2, borderColor: '#FF7900', borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  providerText: { fontSize: 16, fontWeight: '800' },
-  saveBtn: { backgroundColor: C.lux900, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginTop: 12 },
+  formSection: { paddingHorizontal: 20 },
+  formLabel: { fontSize: 13, fontWeight: '700', color: C.lux900, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
+  input: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 16, fontSize: 16, color: C.lux900, marginBottom: 20 },
+  providerBtn: { flex: 1, paddingVertical: 14, borderWidth: 1.5, borderRadius: 12, alignItems: 'center', backgroundColor: '#fff' },
+  providerText: { fontWeight: '700', fontSize: 15 },
+  saveBtn: { backgroundColor: C.lux900, borderRadius: 14, paddingVertical: 18, alignItems: 'center', marginTop: 10 },
   saveBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' }
 });

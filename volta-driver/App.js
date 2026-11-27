@@ -361,7 +361,7 @@ function MainApp({ navigation }) {
     });
 
     socket.on('error', (data) => {
-      Alert.alert('Action Failed', data.message || 'An error occurred.');
+      Alert.alert(t('app.action_failed'), data.message || t('common.error'));
     });
 
     return () => {
@@ -570,7 +570,7 @@ function MainApp({ navigation }) {
             onCall={async () => {
               const phone = tripState?.customer?.phone;
               if (!phone) {
-                Alert.alert('Phone Unavailable', 'The customer has not provided a phone number.');
+                Alert.alert(t('driver.phone_unavailable'), t('driver.customer_no_phone'));
                 return;
               }
               const clean = phone.replace(/[^\d+]/g, '');
@@ -580,11 +580,11 @@ function MainApp({ navigation }) {
                 if (supported) {
                   await Linking.openURL(url);
                 } else {
-                  Alert.alert('Call Not Supported', `Phone calls cannot be placed directly from this device or simulator.\n\nCustomer phone: ${phone}`);
+                  Alert.alert(t('driver.call_not_supported'), `${t('driver.call_not_supported')}\n\n${phone}`);
                 }
               } catch (err) {
                 console.warn('[Call Error]', err);
-                Alert.alert('Call Failed', `Could not open dialer for ${phone}`);
+                Alert.alert(t('driver.call_failed'), `${t('driver.call_failed')} (${phone})`);
               }
             }}
           />

@@ -1,19 +1,27 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import { ArrowLeft, MessageSquare, Phone, HelpCircle, ChevronRight } from 'lucide-react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Linking, Alert } from 'react-native';
+import { ArrowLeft, MessageSquare, Phone, ChevronRight } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import C from '../constants/colors';
+import { useTranslation } from '../constants/translations';
 
 export default function SupportScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   
   const topics = [
-    'I was involved in an accident',
-    'Review my fare or fees',
-    'I lost an item',
-    'Report a safety issue',
-    'My driver was unprofessional'
+    { key: 'support.topic_accident' },
+    { key: 'support.topic_fare' },
+    { key: 'support.topic_lost' },
+    { key: 'support.topic_safety' },
+    { key: 'support.topic_driver' }
   ];
+
+  const handleCall = () => {
+    Linking.openURL('tel:+224620000000').catch(() => {
+      Alert.alert(t('common.error'), t('active.call_failed'));
+    });
+  };
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
@@ -21,28 +29,30 @@ export default function SupportScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <ArrowLeft size={24} color={C.lux900} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Help & Support</Text>
+        <Text style={styles.headerTitle}>{t('support.title')}</Text>
         <View style={{width: 40}} />
       </View>
 
       <ScrollView style={{ flex: 1, backgroundColor: '#F9FAFB' }}>
         <View style={styles.contactGroup}>
-          <TouchableOpacity style={styles.contactBtn}>
+          <TouchableOpacity style={styles.contactBtn} onPress={() => navigation.navigate('Chat')}>
             <MessageSquare size={24} color={C.lux900} />
-            <Text style={styles.contactLabel}>Live Chat</Text>
+            <Text style={styles.contactLabel}>{t('support.live_chat')}</Text>
           </TouchableOpacity>
           <View style={{ width: 1, backgroundColor: '#F3F4F6' }} />
-          <TouchableOpacity style={styles.contactBtn}>
+          <TouchableOpacity style={styles.contactBtn} onPress={handleCall}>
             <Phone size={24} color={C.lux900} />
-            <Text style={styles.contactLabel}>Call Us</Text>
+            <Text style={styles.contactLabel}>{t('support.call_us')}</Text>
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.sectionTitle}>Common Issues</Text>
+        <Text style={styles.sectionTitle}>{t('support.common_issues')}</Text>
         <View style={styles.topicList}>
-          {topics.map((t, i) => (
-            <TouchableOpacity key={i} style={styles.topicRow}>
-              <Text style={styles.topicText}>{t}</Text>
+          {topics.map((item, i) => (
+            <TouchableOpacity key={i} style={styles.topicRow} onPress={() => {
+              Alert.alert(t(item.key), t('chat.empty_sub'));
+            }}>
+              <Text style={styles.topicText}>{t(item.key)}</Text>
               <ChevronRight size={20} color={C.gray400} />
             </TouchableOpacity>
           ))}

@@ -4,11 +4,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, CheckCircle, Award, Clock } from 'lucide-react-native';
 import C from '../constants/colors';
 import api from '../services/api';
+import { useTranslation } from '../constants/translations';
 
 const { width } = Dimensions.get('window');
 
 export default function EarningsScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const onClose = () => navigation.goBack();
 
   const [loading, setLoading] = useState(true);
@@ -53,11 +55,13 @@ export default function EarningsScreen({ navigation, route }) {
     ? `$${Number(totalBalance).toFixed(2)} USD`
     : `${Number(totalBalance).toLocaleString()} GNF`;
 
+  const tripsWord = tripsCount === 1 ? t('earnings.trip_singular') : t('earnings.trip_plural');
+
   return (
     <View style={[styles.container, { paddingTop: insets.top }]} pointerEvents="auto">
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.sheet}>
         <View style={styles.sheetHeader}>
-          <Text style={styles.sheetTitle}>Driver Earnings</Text>
+          <Text style={styles.sheetTitle}>{t('earnings.title')}</Text>
           <TouchableOpacity onPress={onClose} style={styles.sheetClose}>
             <X size={24} color="#fff" />
           </TouchableOpacity>
@@ -74,19 +78,19 @@ export default function EarningsScreen({ navigation, route }) {
               <View style={styles.congratsCard}>
                 <View style={styles.congratsHeader}>
                   <CheckCircle size={22} color="#05A357" />
-                  <Text style={styles.congratsTitle}>Trip Completed!</Text>
+                  <Text style={styles.congratsTitle}>{t('earnings.trip_completed')}</Text>
                 </View>
                 <Text style={styles.congratsAmount}>{formattedFareEarned}</Text>
-                <Text style={styles.congratsSub}>Added to your driver earnings wallet</Text>
+                <Text style={styles.congratsSub}>{t('earnings.added_wallet')}</Text>
               </View>
             )}
 
             {/* Total Balance Card */}
             <View style={styles.balanceCard}>
-              <Text style={styles.earningsLabel}>Total Wallet Balance</Text>
+              <Text style={styles.earningsLabel}>{t('earnings.total_balance')}</Text>
               <Text style={styles.earningsAmount}>{formattedTotalBalance}</Text>
               <Text style={styles.earningsSub}>
-                {tripsCount} {tripsCount === 1 ? 'trip' : 'trips'} completed · Great work, {driverName}! 🎉
+                {t('earnings.trips_completed_sub', { count: tripsCount, trips: tripsWord, name: driverName })}
               </Text>
             </View>
 
@@ -95,12 +99,12 @@ export default function EarningsScreen({ navigation, route }) {
               <View style={styles.statBox}>
                 <Award size={20} color="#05A357" />
                 <Text style={styles.statVal}>{(profile?.rating || 5.0).toFixed(1)} ★</Text>
-                <Text style={styles.statLbl}>Rating</Text>
+                <Text style={styles.statLbl}>{t('earnings.rating')}</Text>
               </View>
               <View style={styles.statBox}>
                 <Clock size={20} color="#05A357" />
                 <Text style={styles.statVal}>{tripsCount}</Text>
-                <Text style={styles.statLbl}>Completed Rides</Text>
+                <Text style={styles.statLbl}>{t('earnings.completed_rides')}</Text>
               </View>
             </View>
           </>
@@ -119,17 +123,17 @@ const styles = StyleSheet.create({
 
   congratsCard: { backgroundColor: 'rgba(5,163,87,0.12)', borderWidth: 1, borderColor: '#05A357', borderRadius: 20, padding: 20, marginBottom: 20 },
   congratsHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  congratsTitle: { fontSize: 16, fontWeight: '700', color: '#05A357' },
-  congratsAmount: { fontSize: 32, fontWeight: '900', color: '#fff', marginBottom: 4 },
-  congratsSub: { fontSize: 13, color: '#9CA3AF' },
+  congratsTitle: { color: '#05A357', fontSize: 18, fontWeight: '800' },
+  congratsAmount: { color: '#05A357', fontSize: 32, fontWeight: '900', marginBottom: 4 },
+  congratsSub: { color: 'rgba(255,255,255,0.6)', fontSize: 13, fontWeight: '500' },
 
-  balanceCard: { backgroundColor: '#1E1E1E', borderRadius: 24, padding: 24, alignItems: 'center', marginBottom: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  earningsLabel: { fontSize: 13, fontWeight: '600', color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 },
-  earningsAmount: { fontSize: 40, fontWeight: '900', color: '#05A357', marginBottom: 8 },
-  earningsSub: { fontSize: 14, color: '#A1A1AA', textAlign: 'center' },
+  balanceCard: { backgroundColor: '#1E1E1E', borderRadius: 24, padding: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', marginBottom: 20 },
+  earningsLabel: { fontSize: 14, color: 'rgba(255,255,255,0.6)', fontWeight: '600', marginBottom: 8 },
+  earningsAmount: { fontSize: 34, fontWeight: '900', color: '#fff', marginBottom: 12 },
+  earningsSub: { fontSize: 13, color: '#05A357', fontWeight: '600' },
 
-  statsGrid: { flexDirection: 'row', gap: 12 },
-  statBox: { flex: 1, backgroundColor: '#1E1E1E', borderRadius: 18, padding: 16, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  statVal: { fontSize: 18, fontWeight: '800', color: '#fff', marginTop: 8, marginBottom: 2 },
-  statLbl: { fontSize: 12, color: '#9CA3AF' }
+  statsGrid: { flexDirection: 'row', gap: 12, marginBottom: 24 },
+  statBox: { flex: 1, backgroundColor: '#1E1E1E', padding: 18, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', alignItems: 'center' },
+  statVal: { fontSize: 22, fontWeight: '800', color: '#fff', marginVertical: 6 },
+  statLbl: { fontSize: 12, color: 'rgba(255,255,255,0.5)', fontWeight: '600' },
 });

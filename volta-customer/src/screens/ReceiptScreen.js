@@ -1,20 +1,22 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
-import { CheckCircle2, MapPin, User, CreditCard } from 'lucide-react-native';
+import { CheckCircle2, MapPin } from 'lucide-react-native';
 import C from '../constants/colors';
+import { useTranslation } from '../constants/translations';
 
 const { width } = Dimensions.get('window');
 
 export default function ReceiptScreen({ trip, onDone }) {
+  const { t } = useTranslation();
   const fare = trip?.fare || trip?.price || 0;
   const currency = trip?.currency || 'GNF';
   const vehicle = trip?.vehicle_type || trip?.vehicleType || 'Volta Ride';
   const pickup = trip?.pickup_name || trip?.pickup?.name || 'Pickup Location';
   const dest = trip?.dest_name || trip?.destination?.name || 'Destination';
-  const driverName = trip?.driver_name || trip?.driver?.name || 'Chauffeur';
+  const driverName = trip?.driver_name || trip?.driver?.name || t('receipt.chauffeur');
 
   const method = (trip?.payment_method || 'CASH').toUpperCase();
-  const methodLabel = method === 'STRIPE' ? 'Stripe Card' : method === 'FLUTTERWAVE' ? 'Flutterwave' : 'Cash';
+  const methodLabel = method === 'STRIPE' ? 'Stripe Card' : method === 'FLUTTERWAVE' ? 'Flutterwave' : t('common.cash');
   const methodColor = method === 'STRIPE' ? '#6366f1' : method === 'FLUTTERWAVE' ? '#f59e0b' : '#05A357';
 
   const formattedAmount = currency === 'USD' ? `$${Number(fare).toFixed(2)}` : `${Number(fare).toLocaleString()} GNF`;
@@ -29,18 +31,18 @@ export default function ReceiptScreen({ trip, onDone }) {
             <CheckCircle2 size={32} color="#16a34a" />
           </View>
           
-          <Text style={styles.title}>Ride Complete</Text>
-          <Text style={styles.sub}>Payment settled securely</Text>
+          <Text style={styles.title}>{t('receipt.completed')}</Text>
+          <Text style={styles.sub}>{t('receipt.settled_securely')}</Text>
 
           {/* Real Ride Breakdown */}
           <View style={styles.breakdown}>
             <View style={styles.row}>
-              <Text style={styles.rowLabel}>Vehicle</Text>
+              <Text style={styles.rowLabel}>{t('receipt.vehicle')}</Text>
               <Text style={styles.rowValue}>{vehicle}</Text>
             </View>
 
             <View style={styles.row}>
-              <Text style={styles.rowLabel}>Chauffeur</Text>
+              <Text style={styles.rowLabel}>{t('receipt.chauffeur')}</Text>
               <Text style={styles.rowValue}>{driverName}</Text>
             </View>
 
@@ -57,7 +59,7 @@ export default function ReceiptScreen({ trip, onDone }) {
             <View style={styles.divider} />
             
             <View style={styles.row}>
-              <Text style={styles.totalLabel}>Total Fare</Text>
+              <Text style={styles.totalLabel}>{t('receipt.total_fare')}</Text>
               <Text style={styles.totalValue}>{formattedAmount}</Text>
             </View>
           </View>
@@ -67,11 +69,11 @@ export default function ReceiptScreen({ trip, onDone }) {
             <View style={[styles.methodBox, { backgroundColor: methodColor }]}>
               <Text style={styles.methodBoxText}>{method}</Text>
             </View>
-            <Text style={styles.paidText}>Paid via {methodLabel}</Text>
+            <Text style={styles.paidText}>{t('receipt.paid_via', { method: methodLabel })}</Text>
           </View>
 
           <TouchableOpacity style={styles.btnDone} onPress={onDone} activeOpacity={0.9}>
-            <Text style={styles.btnText}>Done</Text>
+            <Text style={styles.btnText}>{t('receipt.done')}</Text>
           </TouchableOpacity>
         </View>
       </View>

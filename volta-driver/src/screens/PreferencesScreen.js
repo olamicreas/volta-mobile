@@ -3,11 +3,13 @@ import { View, Text, TouchableOpacity, StyleSheet, Dimensions, Switch, ScrollVie
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, Volume2, Navigation, Car } from 'lucide-react-native';
 import C from '../constants/colors';
+import { useTranslation } from '../constants/translations';
 
 const { width, height } = Dimensions.get('window');
 
 export default function PreferencesScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const onClose = () => navigation.goBack();
   const [vol, setVol] = useState(true);
   const [nav, setNav] = useState(false);
@@ -17,7 +19,7 @@ export default function PreferencesScreen({ navigation }) {
     <View style={[styles.container, { paddingTop: insets.top }]} pointerEvents="auto">
       <ScrollView style={{flex: 1}} contentContainerStyle={styles.sheet}>
         <View style={styles.sheetHeader}>
-          <Text style={styles.sheetTitle}>Driving Preferences</Text>
+          <Text style={styles.sheetTitle}>{t('preferences.title')}</Text>
           <TouchableOpacity onPress={onClose} style={styles.sheetClose}>
             <X size={24} color="#fff" />
           </TouchableOpacity>
@@ -26,8 +28,8 @@ export default function PreferencesScreen({ navigation }) {
         <View style={styles.row}>
           <View style={styles.iconWrap}><Volume2 size={20} color="#fff" /></View>
           <View style={{ flex: 1, paddingHorizontal: 16 }}>
-            <Text style={styles.rowTitle}>Voice Navigation</Text>
-            <Text style={styles.rowSub}>Spoken turn-by-turn directions</Text>
+            <Text style={styles.rowTitle}>{t('preferences.voice_nav')}</Text>
+            <Text style={styles.rowSub}>{t('preferences.voice_nav_sub')}</Text>
           </View>
           <Switch value={vol} onValueChange={setVol} trackColor={{ true: C.brand }} />
         </View>
@@ -35,8 +37,8 @@ export default function PreferencesScreen({ navigation }) {
         <View style={styles.row}>
           <View style={styles.iconWrap}><Navigation size={20} color="#fff" /></View>
           <View style={{ flex: 1, paddingHorizontal: 16 }}>
-            <Text style={styles.rowTitle}>Auto-Navigate</Text>
-            <Text style={styles.rowSub}>Start directions automatically</Text>
+            <Text style={styles.rowTitle}>{t('preferences.auto_nav')}</Text>
+            <Text style={styles.rowSub}>{t('preferences.auto_nav_sub')}</Text>
           </View>
           <Switch value={nav} onValueChange={setNav} trackColor={{ true: C.brand }} />
         </View>
@@ -44,8 +46,8 @@ export default function PreferencesScreen({ navigation }) {
         <View style={styles.row}>
           <View style={styles.iconWrap}><Car size={20} color="#fff" /></View>
           <View style={{ flex: 1, paddingHorizontal: 16 }}>
-            <Text style={styles.rowTitle}>Receive Volta Black</Text>
-            <Text style={styles.rowSub}>Accept premium luxury requests</Text>
+            <Text style={styles.rowTitle}>{t('preferences.receive_black')}</Text>
+            <Text style={styles.rowSub}>{t('preferences.receive_black_sub')}</Text>
           </View>
           <Switch value={lux} onValueChange={setLux} trackColor={{ true: C.brand }} />
         </View>

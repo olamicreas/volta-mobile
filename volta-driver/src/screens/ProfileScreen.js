@@ -5,9 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import C from '../constants/colors';
 import api from '../services/api';
+import { useTranslation } from '../constants/translations';
 
 export default function ProfileDetailScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -36,7 +38,7 @@ export default function ProfileDetailScreen({ navigation }) {
       setCategory(prof.driver_category || null);
       setOnboardingStatus(prof.onboarding_status || 'INCOMPLETE');
     } catch(e) {
-      Alert.alert('Error', 'Failed to load profile');
+      Alert.alert(t('common.error'), t('auth.network_error'));
     } finally {
       setLoading(false);
     }
@@ -45,7 +47,7 @@ export default function ProfileDetailScreen({ navigation }) {
   const pickAndUploadPhoto = async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) {
-      Alert.alert('Permission Denied', 'Please allow photo gallery access to set your profile picture.');
+      Alert.alert(t('common.error'), t('auth.upload_photo'));
       return;
     }
     const res = await ImagePicker.launchImageLibraryAsync({
@@ -69,9 +71,9 @@ export default function ProfileDetailScreen({ navigation }) {
         if (uploadRes?.profile_picture_url) {
           setProfilePhoto(uploadRes.profile_picture_url);
         }
-        Alert.alert('Success', 'Profile photo updated!');
+        Alert.alert(t('common.success'), t('auth.license_uploaded'));
       } catch (err) {
-        Alert.alert('Error', err.message || 'Failed to upload photo to server');
+        Alert.alert(t('common.error'), err.message || t('auth.network_error'));
       } finally {
         setUploadingPhoto(false);
       }
@@ -82,10 +84,10 @@ export default function ProfileDetailScreen({ navigation }) {
     setSaving(true);
     try {
       await api.updateProfile({ first_name: firstName, last_name: lastName, email });
-      Alert.alert('Success', 'Profile updated successfully!');
+      Alert.alert(t('common.success'), t('common.save'));
       navigation.goBack();
     } catch(e) {
-      Alert.alert('Error', 'Failed to save profile');
+      Alert.alert(t('common.error'), t('auth.network_error'));
     } finally {
       setSaving(false);
     }
@@ -95,13 +97,16 @@ export default function ProfileDetailScreen({ navigation }) {
 
   const initial = (firstName ? firstName[0] : (phone ? phone[phone.length - 1] : 'D')).toUpperCase();
 
+  const categoryLabel = category === 'COMPANY_CAR' ? t('vehicle.fleet_car') : t('vehicle.own_car');
+  const statusLabel = onboardingStatus === 'APPROVED' ? t('vehicle.verified') : (onboardingStatus === 'REJECTED' ? t('vehicle.rejected') : t('vehicle.under_review'));
+
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <ArrowLeft size={24} color="#fff" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Driver Profile</Text>
+        <Text style={styles.headerTitle}>{t('driver.menu_account')}</Text>
         <TouchableOpacity onPress={handleSave} disabled={saving}>
           {saving ? <ActivityIndicator color={C.gold} /> : <CheckCircle2 size={24} color="#05A357" />}
         </TouchableOpacity>
@@ -135,48 +140,44 @@ export default function ProfileDetailScreen({ navigation }) {
 
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
               <View style={[styles.badge, { backgroundColor: '#1E293B' }]}>
-                <Text style={styles.badgeText}>
-                  {category === 'COMPANY_CAR' ? 'Fleet Chauffeur' : 'Personal Vehicle Chauffeur'}
-                </Text>
+                <Text style={styles.badgeText}>{categoryLabel}</Text>
               </View>
               <View style={[
                 styles.badge, 
                 { backgroundColor: onboardingStatus === 'APPROVED' ? '#05A357' : onboardingStatus === 'REJECTED' ? '#EF4444' : '#B45309' }
               ]}>
-                <Text style={styles.badgeText}>
-                  {onboardingStatus === 'APPROVED' ? 'Verified' : onboardingStatus === 'REJECTED' ? 'Rejected' : 'Under Review'}
-                </Text>
+                <Text style={styles.badgeText}>{statusLabel}</Text>
               </View>
             </View>
           </View>
 
-          <Text style={styles.label}>FIRST NAME</Text>
+          <Text style={styles.label}>{t('auth.first_name')}</Text>
           <View style={styles.inputWrap}>
             <User size={20} color="#9CA3AF" />
             <TextInput 
               style={styles.input} 
               value={firstName} 
               onChangeText={setFirstName} 
-              placeholder="First Name" 
+              placeholder={t('auth.first_name')} 
               placeholderTextColor="rgba(245,247,250,0.4)" 
               selectionColor="#D4AF37" 
             />
           </View>
           
-          <Text style={styles.label}>LAST NAME</Text>
+          <Text style={styles.label}>{t('auth.last_name')}</Text>
           <View style={styles.inputWrap}>
             <User size={20} color="#9CA3AF" />
             <TextInput 
               style={styles.input} 
               value={lastName} 
               onChangeText={setLastName} 
-              placeholder="Last Name" 
+              placeholder={t('auth.last_name')} 
               placeholderTextColor="rgba(245,247,250,0.4)" 
               selectionColor="#D4AF37" 
             />
           </View>
 
-          <Text style={styles.label}>EMAIL ADDRESS</Text>
+          <Text style={styles.label}>{t('auth.email')}</Text>
           <View style={styles.inputWrap}>
             <Mail size={20} color="#9CA3AF" />
             <TextInput 
@@ -185,13 +186,13 @@ export default function ProfileDetailScreen({ navigation }) {
               onChangeText={setEmail} 
               keyboardType="email-address" 
               autoCapitalize="none" 
-              placeholder="driver@example.com" 
+              placeholder={t('auth.email')} 
               placeholderTextColor="rgba(245,247,250,0.4)" 
               selectionColor="#D4AF37" 
             />
           </View>
 
-          <Text style={styles.label}>PHONE NUMBER</Text>
+          <Text style={styles.label}>{t('auth.phone_placeholder')}</Text>
           <View style={[styles.inputWrap, styles.inputWrapDisabled]}>
             <Phone size={20} color="#6B7280" />
             <TextInput 

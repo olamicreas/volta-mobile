@@ -60,7 +60,7 @@ export default function AuthScreen({ onLogin }) {
   const pickImage = async (setter) => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (permissionResult.granted === false) {
-      Alert.alert("Permission Denied", "We need camera roll permissions to upload documents.");
+      Alert.alert(t('common.error'), t('auth.upload_photo'));
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -323,31 +323,31 @@ export default function AuthScreen({ onLogin }) {
                 {photoUri ? (
                     <Image source={{ uri: photoUri?.uri || photoUri }} style={{ width: keyboardVisible ? 56 : 100, height: keyboardVisible ? 56 : 100, borderRadius: keyboardVisible ? 28 : 50, marginBottom: keyboardVisible ? 4 : 8 }} />
                 ) : <Camera color="#fff" size={keyboardVisible ? 24 : 32} style={{ marginBottom: keyboardVisible ? 4 : 8 }} />}
-                <Text style={styles.uploadBtnText}>{photoUri ? 'Change Profile Photo' : 'Upload Profile Photo'}</Text>
+                <Text style={styles.uploadBtnText}>{photoUri ? t('auth.change_photo') : t('auth.upload_photo')}</Text>
                 {photoUri && <CheckCircle2 color="#05A357" size={20} style={{ position: 'absolute', top: 12, right: 12 }} />}
               </TouchableOpacity>
               <View style={styles.inputCard}>
-                <Text style={styles.inputLabel}>FIRST NAME</Text>
+                <Text style={styles.inputLabel}>{t('auth.first_name')}</Text>
                 <TextInput
                   style={styles.input}
                   value={firstName}
                   onChangeText={setFirstName}
                   onFocus={() => setKeyboardVisible(true)}
                   keyboardType="default"
-                  placeholder="Sarah"
+                  placeholder={t('auth.first_name')}
                   placeholderTextColor="rgba(245,247,250,0.4)"
                   selectionColor={'#D4AF37'}
                 />
               </View>
               <View style={styles.inputCard}>
-                <Text style={styles.inputLabel}>LAST NAME</Text>
+                <Text style={styles.inputLabel}>{t('auth.last_name')}</Text>
                 <TextInput
                   style={styles.input}
                   value={lastName}
                   onChangeText={setLastName}
                   onFocus={() => setKeyboardVisible(true)}
                   keyboardType="default"
-                  placeholder="O."
+                  placeholder={t('auth.last_name')}
                   placeholderTextColor="rgba(245,247,250,0.4)"
                   selectionColor={'#D4AF37'}
                 />
@@ -355,7 +355,7 @@ export default function AuthScreen({ onLogin }) {
 
               
               <View style={styles.inputCard}>
-                <Text style={styles.inputLabel}>EMAIL ADDRESS</Text>
+                <Text style={styles.inputLabel}>{t('auth.email')}</Text>
                 <TextInput
                   style={styles.input}
                   value={email}
@@ -372,7 +372,7 @@ export default function AuthScreen({ onLogin }) {
               <TouchableOpacity style={styles.btn} onPress={submitProfile} disabled={loading} activeOpacity={0.88}>
                 {loading ? <ActivityIndicator color={'#1A2133'} /> : (
                   <>
-                    <Text style={styles.btnText}>Complete Profile</Text>
+                    <Text style={styles.btnText}>{t('auth.complete_profile')}</Text>
                     <ArrowRight color={'#1A2133'} size={20} strokeWidth={2.5} />
                   </>
                 )}
@@ -382,11 +382,11 @@ export default function AuthScreen({ onLogin }) {
             <>
               <TouchableOpacity style={styles.btnPrimary} onPress={() => { setNeedsCompanyVehicle(false); setStep('VEHICLE'); }}>
                 <Car color="#000" size={24} style={{ marginRight: 8 }} />
-                <Text style={styles.btnPrimaryText}>I have my own vehicle</Text>
+                <Text style={styles.btnPrimaryText}>{t('auth.own_vehicle')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.btnPrimary, { backgroundColor: '#374151', marginTop: 16 }]} onPress={() => { setNeedsCompanyVehicle(true); setStep('VEHICLE'); }}>
                 <Briefcase color="#fff" size={24} style={{ marginRight: 8 }} />
-                <Text style={[styles.btnPrimaryText, { color: '#fff' }]}>I need a company vehicle</Text>
+                <Text style={[styles.btnPrimaryText, { color: '#fff' }]}>{t('auth.company_vehicle')}</Text>
               </TouchableOpacity>
             </>
           ) : step === 'VEHICLE' ? (
@@ -395,34 +395,34 @@ export default function AuthScreen({ onLogin }) {
                 <View style={{ backgroundColor: 'rgba(212, 175, 55, 0.1)', borderColor: 'rgba(212, 175, 55, 0.3)', borderWidth: 1, borderRadius: 16, padding: 16, marginBottom: 20 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8, gap: 8 }}>
                     <Briefcase color="#D4AF37" size={20} />
-                    <Text style={{ color: '#D4AF37', fontWeight: '700', fontSize: 15 }}>Company Fleet Program</Text>
+                    <Text style={{ color: '#D4AF37', fontWeight: '700', fontSize: 15 }}>{t('auth.fleet_program')}</Text>
                   </View>
                   <Text style={{ color: '#E5E7EB', fontSize: 13, lineHeight: 19 }}>
-                    You are applying for a company-provided car. No vehicle registration required. A company vehicle will be assigned to your account after administrative review.
+                    {t('auth.fleet_program_desc')}
                   </Text>
                 </View>
               ) : (
                 <>
                   <View style={styles.inputCard}>
-                    <Text style={styles.inputLabel}>CAR MAKE & MODEL</Text>
+                    <Text style={styles.inputLabel}>{t('auth.car_make_model')}</Text>
                     <TextInput
                       style={styles.input}
                       value={carMake}
                       onChangeText={setCarMake}
                       onFocus={() => setKeyboardVisible(true)}
-                      placeholder="e.g. Toyota Prius 2018"
+                      placeholder={t('auth.car_make_placeholder')}
                       placeholderTextColor="rgba(245,247,250,0.4)"
                       selectionColor={'#D4AF37'}
                     />
                   </View>
                   <View style={styles.inputCard}>
-                    <Text style={styles.inputLabel}>LICENSE PLATE</Text>
+                    <Text style={styles.inputLabel}>{t('auth.license_plate')}</Text>
                     <TextInput
                       style={styles.input}
                       value={carPlate}
                       onChangeText={setCarPlate}
                       onFocus={() => setKeyboardVisible(true)}
-                      placeholder="e.g. RC-1234-A"
+                      placeholder={t('auth.plate_placeholder')}
                       placeholderTextColor="rgba(245,247,250,0.4)"
                       selectionColor={'#D4AF37'}
                     />
@@ -430,12 +430,12 @@ export default function AuthScreen({ onLogin }) {
                 </>
               )}
               
-              <Text style={styles.sectionTitle}>Required Documents</Text>
+              <Text style={styles.sectionTitle}>{t('auth.required_docs')}</Text>
               
               <TouchableOpacity style={[styles.uploadBtn, { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20 }]} onPress={() => pickImage(setLicenseUri)}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                   <FileText color="#9CA3AF" size={20} />
-                  <Text style={styles.uploadBtnText}>{licenseUri ? 'Driver License Uploaded' : 'Upload Driver License'}</Text>
+                  <Text style={styles.uploadBtnText}>{licenseUri ? t('auth.license_uploaded') : t('auth.upload_license')}</Text>
                 </View>
                 {licenseUri ? <Image source={{uri: licenseUri?.uri || licenseUri}} style={{width: 40, height: 30, borderRadius: 4}} /> : null}
               </TouchableOpacity>
@@ -444,14 +444,14 @@ export default function AuthScreen({ onLogin }) {
                   <TouchableOpacity style={[styles.uploadBtn, { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20 }]} onPress={() => pickImage(setCarteGrisUri)}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                       <FileText color="#9CA3AF" size={20} />
-                      <Text style={styles.uploadBtnText}>{carteGrisUri ? 'Vehicle Registration Uploaded' : 'Upload Vehicle Registration'}</Text>
+                      <Text style={styles.uploadBtnText}>{carteGrisUri ? t('auth.carte_grise_uploaded') : t('auth.upload_carte_grise')}</Text>
                     </View>
                     {carteGrisUri ? <Image source={{uri: carteGrisUri?.uri || carteGrisUri}} style={{width: 40, height: 30, borderRadius: 4}} /> : null}
                   </TouchableOpacity>
               )}
 
               <TouchableOpacity style={[styles.btnPrimary, {marginTop: 24}]} onPress={submitVehicle} disabled={loading}>
-                {loading ? <ActivityIndicator color="#000" /> : <Text style={styles.btnPrimaryText}>Finish Setup</Text>}
+                {loading ? <ActivityIndicator color="#000" /> : <Text style={styles.btnPrimaryText}>{t('auth.finish_setup')}</Text>}
               </TouchableOpacity>
             </>
           ) : (
@@ -467,14 +467,14 @@ export default function AuthScreen({ onLogin }) {
                   }
                 }}
                 onFocus={() => setKeyboardVisible(true)}
-                placeholder="Enter 4-digit OTP" 
+                placeholder={t('auth.otp_placeholder')} 
                 placeholderTextColor="#9CA3AF" 
                 keyboardType="number-pad"
                 maxLength={4} 
                 autoFocus
               />
               <TouchableOpacity style={styles.btnPrimary} onPress={verifyOTP} disabled={loading}>
-                {loading ? <ActivityIndicator color="#000" /> : <Text style={styles.btnPrimaryText}>Verify & Login</Text>}
+                {loading ? <ActivityIndicator color="#000" /> : <Text style={styles.btnPrimaryText}>{t('auth.verify_login')}</Text>}
               </TouchableOpacity>
             </>
           )}
